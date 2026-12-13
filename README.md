@@ -5,8 +5,9 @@ Author: Dave Goel
 ## Paper (v1.03)
 
 - **Standalone focused paper (v1.03, 19 pages, 3 figures, dated December 12, 2026):**
+  - Zenodo (v1.03): https://doi.org/10.5281/zenodo.25148248 (Concept DOI: https://doi.org/10.5281/zenodo.25148247)
+  - Hexagon: https://hexagonmath.org/2612.01629
   - Gives a computer-assisted proof that the maximum cardinality of an equilateral set in seven-dimensional Manhattan space $\ell_1^7$ is $14$ ($e(\ell_1^7) = 14$).
-  - Zenodo & Hexagon links will be added here as soon as minted.
 
 ## Portable Verification Package (Tier 1)
 
