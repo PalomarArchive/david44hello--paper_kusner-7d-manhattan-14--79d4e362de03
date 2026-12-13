@@ -1,0 +1,725 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,graphicx,float,needspace}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black]{hyperref}
+
+\graphicspath{{figures/}{./}}
+
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\textfraction}{0.05}
+\setcounter{topnumber}{4}
+
+\hypersetup{
+  pdftitle={Kusner's (1983) Conjecture Holds in Seven-Dimensional Manhattan Space: Exact Maximum 14},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\lones}[1]{\ell_1^{#1}}
+
+\title[Equilateral Sets in Seven-Dimensional Manhattan Space]{Kusner's (1983) Conjecture Holds in Seven-Dimensional Manhattan Space: Exact Maximum 14}
+\author{Dave Goel}
+\subjclass[2020]{Primary 52C10; Secondary 46B20, 52A21, 68V05}
+\keywords{Kusner's conjecture, equilateral sets, Manhattan space, cut-energy identity, computer-assisted proof}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize First version: December 12, 2026. This version: December 12, 2026.
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+In 1983, Robert Kusner asked whether the maximum number of pairwise equidistant points in $d$-dimensional Manhattan space $\ell_1^d$ equals $2d$, attained by the signed standard basis vectors. Exact answers were established for $d \le 4$ by 2000 and extended to $d = 5$ and $d = 6$ in 2026, while recent work has announced superlinear counterexamples in high dimensions, highlighting the question of where the exact low-dimensional threshold lies. We give a computer-assisted proof that the maximum cardinality of an equilateral set in seven-dimensional Manhattan space is $14$. Building on coordinate clipping and weighted cut energies, our analytical framework minimizes a gap-weighted finite payment sum over binary direction words to control cross-axis cancellation without a fixed point or pointwise inequalities, and certifies all fifteen-point configurations---grouped by how many points lose length under clipping ($0$ through $14$)---via exact volume partitions and strict upper bounds below $14$.
+\end{abstract}
+
+\section{Introduction}
+
+An \emph{equilateral set} in a normed space $(X, \|\cdot\|)$ is a subset $S \subset X$ whose pairwise distances $\|x - y\|$ ($x \ne y$ in $S$) are all equal to a common positive constant, and the \emph{equilateral dimension} $e(X)$ is its maximum cardinality. Building on Danzer and Gr\"unbaum~\cite{DG62}, Petty~\cite{Pet71} proved $e(X) \le 2^d$ for every $d$-dimensional normed space, with equality if and only if $X$ is isometric to $\ell_\infty^d$. In $d$-dimensional Manhattan space $\ell_1^d = (\R^d, \|\cdot\|_1)$, the $2d$ signed standard basis vectors $\pm e_1, \dots, \pm e_d$ lie at pairwise distance $2$, giving $e(\lones{d}) \ge 2d$.
+
+In Richard K.~Guy's 1983 \emph{Unsolved Problems} column in the \emph{American Mathematical Monthly}~\cite{Guy83}, Robert B.~Kusner asked whether $e(\lones{d}) = 2d$ for every $d \ge 1$ (and $e(\ell_p^d) = d + 1$ for $1 < p < \infty$). Featured in Brass, Moser, and Pach's \emph{Research Problems in Discrete Geometry}~\cite{BMP05}, Deza and Laurent~\cite{DL97}, Swanepoel's surveys~\cite{Swa04b,Swa18}, and Wikipedia's \emph{List of unsolved problems in mathematics}, Kusner's question became a benchmark in discrete geometry.
+
+Exact low-dimensional values progressed slowly: Bandelt, Chepoi, and Laurent~\cite{BCL98} proved $e(\lones{d}) = 2d$ for $d \le 3$ and Koolen, Laurent, and Schrijver~\cite{KLS00} established $e(\lones{4}) = 8$, while for general $d$, Alon and Pudl\'ak~\cite{AP03} proved $e(\lones{d}) = O(d \log d)$, and Swanepoel~\cite{Swa04a} disproved Kusner's conjecture for $1 < p < 2$. In 2026 preprints the landscape transformed: for $1 < p < \infty$, Ge, Xu, and Zhou~\cite{GXZ26} proved $e(\ell_p^d) = d+1$ for $2 \le p \le 4$ (and gave $O(d \log d)$ bounds including $p = 1$), whereas Chalmers~\cite{Cha26} disproved the conjecture for $p = 5$ (and an open interval around it), Xiong~\cite{Xio26} extended the disproof to all $p > 4$, and Chalmers and Ziegler~\cite{CZ26a} established linear excess for $p > 4$. For $p = 1$, Gallinger~\cite{Gal26} proved $e(\lones{5}) = 10$ and $e(\lones{6}) = 12$ via coordinate clipping and weighted cut energies, while Chalmers and Ziegler~\cite{CZ26b} announced a Lean-formalized counterexample showing that $e(\lones{d}) / (2d)$ is unbounded in high dimensions. Determining the exact low-dimensional threshold where $e(\lones{d})$ first exceeds $2d$ is thus the central open problem.
+
+\begin{theorem}\label{thm:main}
+The largest equilateral set in seven-dimensional Manhattan space $\ell_1^7$ has cardinality fourteen:
+$e(\ell_1^7) = 14$.
+\end{theorem}
+
+Theorem~\ref{thm:main} addresses dimension seven only; the lower bound $e(\lones{7}) \ge 14$ is immediate from $\pm e_1, \dots, \pm e_7$, so the proof consists of excluding a hypothetical fifteen-point equilateral set at pairwise $\ell_1$-distance $1$. Xiao Li's preprint~\cite{Li26} from today was discovered at posting time.\footnote{Both proofs build on Gallinger's clipping argument: Li uses a fixed point to obtain simultaneous inequalities at individual gaps, whereas our argument minimizes a finite sum weighted by the gap lengths and needs only the combined inequality.}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig1_before_after.pdf}
+\vspace{-0.4\baselineskip}
+\caption{Exact equilateral dimension $e(\ell_1^d)$ on the $(d, N)$ dimension--cardinality plane for $d = 1, \dots, 7$. \emph{Left (BEFORE, after Gallinger~\cite{Gal26}):} $e(\ell_1^d) = 2d$ was established for $d \le 6$ (pale green dots and pale red excluded columns), while at $d = 7$ cardinalities $N \ge 15$ remained open (grey column). \emph{Right (AFTER, this paper):} Theorem~\ref{thm:main} rules out every $N \ge 15$ in $\ell_1^7$ (bold red cross-hatched column), fixing $e(\ell_1^7) = 14$ (bold green star) while preserving all prior $d \le 6$ results intact.}
+\label{fig:before-after}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.8pt}
+\renewcommand{\arraystretch}{1.16}
+\caption{Before--After summary of the equilateral dimension $e(\ell_1^d)$ of Manhattan space.}
+\label{tab:before-after}
+\begin{tabular}{@{}clll@{}}
+\toprule
+$d$ & Before (after Gallinger 2026) & After (this paper) & Reference / status \\
+\midrule
+$1,2,3$ & $e(\ell_1^d) = 2, 4, 6$ & $e(\ell_1^d) = 2, 4, 6$ & Bandelt--Chepoi--Laurent~\cite{BCL98} \\
+$4$ & $e(\ell_1^4) = 8$ & $e(\ell_1^4) = 8$ & Koolen--Laurent--Schrijver~\cite{KLS00} \\
+$5, 6$ & $e(\ell_1^5) = 10$,\ $e(\ell_1^6) = 12$ & $e(\ell_1^5) = 10$,\ $e(\ell_1^6) = 12$ & Gallinger~\cite{Gal26} \\
+\addlinespace[2pt]
+\textbf{7} & $\ge 14$; $N \ge 15$ open after~\cite{Gal26} & $\mathbf{e(\ell_1^7) = 14}$ \textbf{($N \ge 15$ ruled out)} & \textbf{Theorem~\ref{thm:main}} \\
+\addlinespace[2pt]
+$d \ge 8$ & $2d \le e(\ell_1^d) \le O(d \log d)$; & Unchanged ($d = 8$ first open & Alon--Pudl\'ak~\cite{AP03}, Ge--Xu--Zhou~\cite{GXZ26}, \\
+ & high-$d$ counterexamples announced & threshold dimension) & Chalmers--Ziegler~\cite{CZ26b} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\medskip
+\noindent\textbf{Overview of the paper.}
+Figure~\ref{fig:before-after} and Table~\ref{tab:before-after} summarize the status of $e(\ell_1^d)$ before and after Theorem~\ref{thm:main}. In Section~\ref{sec:clipping}, we recall coordinate clipping, derive the star-metric and cut-energy identity $14 = \sum_{a=0}^6 E_a$, and classify configurations by the number $m \in \{0, \dots, 14\}$ of labels that lose positive tip length (\emph{owners}). Section~\ref{sec:finite-min} presents our main analytical tool: the finite-minimum cross-axis cancellation theorem (Theorem~\ref{thm:finite-min}), together with its dimension-free generalization and exact sharp payment-table characterization (Theorem~\ref{thm:dim-free}). Section~\ref{sec:chambers} reduces each real box of ordered reciprocal masses to finite chamber-vertex evaluations via the List Lemma, normalized Dirichlet convexity, and block-split matching separation. Section~\ref{sec:closure} synthesizes the exhaustive computational closure across all owner counts $m = 0, \dots, 14$, completing the proof of Theorem~\ref{thm:main}. Section~\ref{sec:discussion} highlights open questions, while Appendices~\ref{app:energy}, \ref{app:lower}, and~\ref{app:verify} supply the complete analytical bounds, integer-rounding soundness, lower-owner and partition proofs, and referee verification protocol.
+
+\section{Coordinate Clipping, Star Metric, and the Cut-Energy Identity}\label{sec:clipping}
+
+Suppose fifteen labeled points $x^{(0)}, \dots, x^{(14)} \in \R^7$ have pairwise $\ell_1$-distance $1$. Following Gallinger~\cite[Proposition~2.2]{Gal26}, we clip each coordinate $a \in \{0, \dots, 6\}$ to the closed interval between its second-smallest and second-largest values, counting multiplicity. Translate that clipped interval to $[0, L_a]$ with $L_a \ge 0$, and write $y_a(i) \in [0, L_a]$ for the clipped coordinate of label $i$ on axis $a$.
+
+\subsection{Star metric and reciprocal masses}\label{subsec:star}
+
+On axis $a$, a label loses a positive length---called a \emph{private tip}---if and only if it is the unique minimum or unique maximum of coordinate $a$. Let $C_i \ge 0$ be the total private-tip length removed from label $i$ across all seven axes, and set
+\[
+r_i := \frac{1}{2} - C_i \qquad (i = 0, \dots, 14).
+\]
+Because every removed tip belongs to a unique extreme label, removing it reduces the distance between its owner and every other label by the tip length, while leaving all other pairwise distances unchanged. Hence, for distinct labels $i \ne j$, the clipped $\ell_1$-distance satisfies the \emph{star-metric identity}
+\begin{equation}\label{eq:star}
+d(i, j) := \sum_{a=0}^{6} |y_a(i) - y_a(j)| = 1 - C_i - C_j = r_i + r_j.
+\end{equation}
+Call a label $i$ an \emph{owner} if $C_i > 0$, and let $m$ be the number of owners. Since seven axes have fourteen signed ends and each signed end has at most one owner, we have $m \le 14$. Consequently, at least one unaltered label $c$ has $C_c = 0$ and $r_c = 1/2$.
+
+\begin{lemma}\label{lem:radii}
+Every label $i \in \{0, \dots, 14\}$ satisfies $1/12 \le r_i \le 1/2$, and every axis $a \in \{0, \dots, 6\}$ satisfies $L_a \le r_e$ for every clipped end label $e$ on axis $a$, as well as $L_a \le 2 r_i$ for every label $i$.
+\end{lemma}
+
+\begin{proof}
+Applying the triangle inequality to any three distinct labels $i, j, k$ in~\eqref{eq:star} gives $r_i + r_j \le (r_i + r_k) + (r_k + r_j)$, so $r_k \ge 0$. Moreover, for any distinct $k, u, v$, the $\ell_1$-distance from $y(k)$ to the coordinate box $\operatorname{box}(u,v) = \prod_{a=0}^6 [\min(y_a(u),y_a(v)), \max(y_a(u),y_a(v))]$ adds coordinatewise, and on each axis equals $\frac{1}{2}(|y_a(k)-y_a(u)| + |y_a(k)-y_a(v)| - |y_a(u)-y_a(v)|)$. Summing over $a = 0, \dots, 6$ yields
+\begin{equation}\label{eq:pair-box}
+d(k, \operatorname{box}(u, v)) = \frac{1}{2}\bigl(d(k,u) + d(k,v) - d(u,v)\bigr) = r_k,
+\end{equation}
+which yields $d(k, \operatorname{box}(u, v)) \le r_k$ for all $k$ (with equality for $k \notin \{u, v\}$, and $0 \le r_k$ trivially when $k \in \{u, v\}$).
+
+By definition of clipping, each end $0$ and $L_a$ of axis $a$ contains at least two labels (including when $L_a = 0$, where all fifteen labels coincide). Taking $u, v$ to be two distinct labels at $0$ (respectively, at $L_a$) gives $y_a(k) \le r_k$ and $L_a - y_a(k) \le r_k$ for every label $k$. Taking $k$ at the opposite end gives $L_a \le r_e$ for every end label $e$, and adding the two inequalities gives $L_a \le 2r_i$ for every label $i$.
+
+Finally, for any label $i \ne c$, both $y_a(i)$ and $y_a(c)$ lie in $[0, L_a]$, and $y_a(i) \le r_i$, $L_a - y_a(i) \le r_i$ imply $|y_a(i) - y_a(c)| \le \max(y_a(i), L_a - y_a(i)) \le r_i$ on each axis $a$. Summing over $a = 0, \dots, 6$ yields $1/2 + r_i = d(i, c) \le 7 r_i$, so $r_i \ge 1/12$.
+\end{proof}
+
+Define the \emph{reciprocal masses} $\mu_i := 1/r_i$, so that $2 \le \mu_i \le 12$ for all $i$, with $\mu_i = 2$ for every nonowner. For any subset $P \subseteq \{0, \dots, 14\}$, write $\mu(P) := \sum_{i \in P} \mu_i$, and put $T := \sum_{i=0}^{14} \mu_i$.
+
+\subsection{The cut-energy identity}\label{subsec:cut-energy}
+
+On each axis $a$, order the fifteen labels from low to high in $y_a$, grouping the two labels at the lower end into a single pair and the two labels at the upper end into a single pair (designating any owner at an end into its corresponding end pair, or choosing arbitrary disjoint end pairs containing any designated owners if $L_a = 0$), leaving eleven interior labels as singletons. For $k = 0, \dots, 11$, let $P_{a,k}$ be the prefix consisting of the first $k+2$ labels, and let $\delta_{a,k} \ge 0$ be the gap between positions $k+2$ and $k+3$ (with $\delta_{a,k} = 0$ on ties), so $\sum_{k=0}^{11} \delta_{a,k} = L_a$.
+
+Assign every unordered pair $\{i, j\}$ the weight $\mu_i \mu_j / T$. Each label occurs in fourteen pairs, and at cut $k$ the sum of weights of separated pairs is $q_T(s) := s(T - s)/T$ where $s = \mu(P_{a,k})$. Expanding $d(i, j) = r_i + r_j = 1/\mu_i + 1/\mu_j$ by pairs on the left and by cuts on the right gives
+\begin{equation}\label{eq:cut-energy}
+14 = \sum_{0 \le i < j \le 14} \frac{\mu_i + \mu_j}{T} = \sum_{0 \le i < j \le 14} \frac{\mu_i \mu_j}{T}\, d(i, j) = \sum_{a=0}^{6} E_a,
+\qquad
+E_a := \sum_{k=0}^{11} \delta_{a,k}\, q_T\bigl(\mu(P_{a,k})\bigr).
+\end{equation}
+Any strict upper bound $\sum_{a=0}^6 E_a < 14$ therefore contradicts the existence of the fifteen-point configuration (Figure~\ref{fig:clipping}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig2_clipping_envelope.pdf}
+\vspace{-0.4\baselineskip}
+\caption{(a)~Coordinate clipping on axis $a$ snaps unique outer extremes inward to the second-smallest ($0$) and second-largest ($L_a$) positions, producing the star metric $d(i,j)=r_i+r_j$ and exact cut-energy identity $\sum_{a=0}^6 E_a = 14$. (b)~Normalized cut-weight square root $\sqrt{q_1(s)} = \sqrt{s(1-s)}$, shifted envelope $H_g(s)$ (central arc on $[2g,1-2g]$ with linear tangent shoulders), supporting tangent $\bar{L}(s)$, and downward paid drop $u$ toward $\sqrt{[q_1(s)-g-p]_+}$ (Appendix~\ref{app:energy}).}
+\label{fig:clipping}
+\end{figure}
+
+\subsection{From signed ends to owner profiles and matchings}\label{subsec:profiles}
+
+Starting from the clipped configuration, an owner may attach its entire private length $C_i$ at any signed end it occupies, provided distinct owners choose distinct signed ends (we refer to this reassignment of each owner's total private length to a single designated signed end as \emph{consolidation}). Moving one owner outward along a positive-width axis preserves the second-order statistic (since at least two labels lie at each end) and adds $C_i$ to every distance involving $i$, even when two distinct owners extend opposite ends; on a constant axis, at least thirteen labels remain fixed. Because each owner can retain one of its original private-tip ends, such an injective assignment from the $m$ owners to the fourteen signed ends always exists.
+
+Let $(n_0, n_1, n_2)$ denote the numbers of axes carrying zero, one, and two designated owners, so $n_0 + n_1 + n_2 = 7$, with $n_1 + 2n_2 = m$ counting distinct designated ends after consolidation (in branch 13A below, retaining one repeated owner before consolidation yields $n_1 + 2n_2 = 14$ end designations). Order the $m$ owners by nonincreasing mass (allowing ties); all $15 - m$ nonowners have mass $2$. The resulting closed mass domain is
+\[
+R_m := \bigl\{ (\mu_0, \dots, \mu_{m-1}) \in \R^m : 12 \ge \mu_0 \ge \mu_1 \ge \cdots \ge \mu_{m-1} \ge 2 \bigr\}.
+\]
+Including the boundary face $\mu_{m-1} = 2$ only enlarges the domain, and any configuration on a common face of two closed regions can be bounded in either.
+
+\begin{itemize}
+\item \textbf{Transfer for $m = 12$:} In profile $(1, 0, 6)$, the empty axis (if positive-width) requires four distinct end labels, whereas only three nonowners exist; hence some owner reaches an end of the empty axis (and on a constant axis any owner may be moved there). Moving that owner from its double axis to the empty axis reduces $(1,0,6)$ to $(0,2,5)$, whose two singles and five unordered pairs yield exactly $\binom{12}{2} 9!! = 62{,}370$ owner layouts.
+\item \textbf{Thirteen and fourteen owners:} Represent an undesignated (free) end by code~$15$ (whose two actual labels still come from $\{0, \dots, 14\}$). Before consolidation, a thirteen-owner configuration either has one free end (\emph{branch 13B}, profile $(0,1,6)$) or one repeated owner and no free end (\emph{branch 13A}, profile $(0,0,7)$); in 13A the two occurrences of the repeated owner lie on distinct axes because no coordinate can have the same label as both unique extrema. Fourteen owners occupy all fourteen ends exactly once, profile $(0,0,7)$.
+\end{itemize}
+
+Reflecting each axis and permuting axes places the smaller code first on each designated axis and arranges those first codes in nondecreasing order (breaking tied first codes by occurrence order). This covers every physical assignment across all $m \in \{0, \dots, 14\}$.
+
+\section{Finite-Minimum Cancellation Across Axes}\label{sec:finite-min}
+
+The main analytical obstacle at $m \in \{12, 13, 14\}$ is that single-axis Dirichlet bounds exceed $14$ when summed independently. To exploit the coupling among axes without a fixed-point argument or cut-by-cut inequalities, we minimize a finite gap-weighted payment sum over binary direction words.
+
+\subsection{The exact quadratic isometry and cross-axis leakage}\label{subsec:isometry}
+
+\begin{proposition}[Quadratic isometry; Gallinger~{\cite[Lemmas~3.3--3.4]{Gal26}}]\label{prop:isometry}
+For any test vector $f \in \R^{15}$ with weighted zero mean $\sum_{i=0}^{14} \mu_i f_i = 0$,
+\begin{equation}\label{eq:isometry}
+\sum_{a=0}^{6} \sum_{k=0}^{11} \delta_{a,k} \biggl( \sum_{i \in P_{a,k}} \mu_i f_i \biggr)^{\!2}
+= \sum_{i=0}^{14} \mu_i f_i^2.
+\end{equation}
+In particular, fixing an axis $a$ with ordered step masses $\mu_{\mathrm{step}, j}$ ($j = 0, \dots, 12$: lower end pair, eleven interior singletons, upper end pair) and arbitrary trial cut heights $\varphi_{-1} = 0, \varphi_0, \dots, \varphi_{11}, \varphi_{12} = 0$, the piecewise-constant zero-mean vector $f^{(a)}_i := (\varphi_j - \varphi_{j-1})/\mu_{\mathrm{step}, j}$ (for $i$ in step $j$) satisfies
+\begin{equation}\label{eq:axis-leakage}
+\sum_{k=0}^{11} \delta_{a,k}\, \varphi_k^2
++ \sum_{b \ne a} \sum_{k=0}^{11} \delta_{b,k} \biggl(\sum_{i \in P_{b,k}} \mu_i f^{(a)}_i\biggr)^{\!2}
+= \sum_{j=0}^{12} \frac{(\varphi_j - \varphi_{j-1})^2}{\mu_{\mathrm{step}, j}}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Expanding each squared cut sum via $\sum_{i \in P} \mu_i f_i = -\sum_{j \notin P} \mu_j f_j$ weights every separated unordered pair $\{i, j\}$ by $-\mu_i \mu_j f_i f_j$. Summing over all cuts and axes reconstructs $d(i,j) = r_i + r_j = \mu_i^{-1} + \mu_j^{-1}$, so the left-hand side of~\eqref{eq:isometry} equals
+\[
+-\sum_{0 \le i < j \le 14} \mu_i \mu_j f_i f_j \left(\frac{1}{\mu_i} + \frac{1}{\mu_j}\right)
+= -\sum_{i \ne j} \mu_j f_i f_j
+= \sum_{i=0}^{14} \mu_i f_i^2,
+\]
+using $\sum_{j \ne i} \mu_j f_j = -\mu_i f_i$. For $f^{(a)}$, $\sum_{i \in P_{a,k}} \mu_i f^{(a)}_i = \varphi_k$ telescopes identically and $\sum_{i=0}^{14} \mu_i (f^{(a)}_i)^2 = \sum_{j=0}^{12} (\varphi_j - \varphi_{j-1})^2 / \mu_{\mathrm{step}, j}$, giving~\eqref{eq:axis-leakage}.
+\end{proof}
+
+In normalized units $x_i := \mu_i / T$, $d_j := \mu_{\mathrm{step}, j} / T$, $h_k := \varphi_k / \sqrt{T}$, and $Z_c(P) := T^{-1/2} \sum_{i \in P} \mu_i f^{(c)}_i$, summing~\eqref{eq:axis-leakage} over all seven axes $c = 0, \dots, 6$ places the nonnegative cross-axis leakage $\sum_{c \ne b} Z_c(P_{b,k})^2$ onto cut $k$ of axis $b$. For an owner $i$ in an end pair $E = \{i, j\}$ of its home axis $c$, letting $h_c(E)$ denote the normalized test height at the end cut adjacent to $E$, we have $\mu_i f^{(c)}_i / \sqrt{T} = \pm \frac{\mu_i}{\mu_i + \mu_j} h_c(E)$ (positive at the lower end, negative at the upper end), so whenever $i$ appears as an interior singleton on another axis $b \ne c$ with adjacent prefixes $P^- \subset P^+ = P^- \cup \{i\}$, the jump $|Z_c(P^+) - Z_c(P^-)|$ equals $\frac{\mu_i}{\mu_i + \mu_j} |h_c(E)|$.
+
+\subsection{The finite-minimum cancellation theorem}\label{subsec:finite-min-thm}
+
+Fix a physical configuration, the ordered labels on every axis, their designated home axes, a matching class (Section~\ref{subsec:matching}), and a box-wide receiving weight schedule assigning each owner $i$ a nonnegative receiving commitment $a_{i, b} \ge 0$ on every axis $b$ different from its home axis $c(i)$ (with nonowners assigned weight $0$). A \emph{direction word} $w \in \{-, +\}^{7 \times 11}$ directs each interior singleton on each axis either to its immediately preceding cut ($-$) or its immediately following cut ($+$).
+
+At any cut $k = (b, j)$ on axis $b$, at most two adjacent interior singletons border cut $k$; let $a, b' \ge 0$ be their committed receiving weights \emph{before} applying the direction word $w$ (setting the weight to $0$ only for an absent adjacent singleton at the two end cuts $j = 0, 11$), and let $a_{\mathrm{in}}, b'_{\mathrm{in}}$ denote the corresponding inward-pointing weights ($a_{\mathrm{in}} = a$ if the left singleton points into cut $k$ and $0$ otherwise; similarly for $b'_{\mathrm{in}}$). Define the cut payment $p_k(w)$ according to whether the matching class certifies that the two bordering donors have distinct home axes:
+\begin{enumerate}
+\item \emph{Certified distinct homes (or at most one adjacent interior singleton has positive weight):} add half of each inward weight, $p_k(w) = (a_{\mathrm{in}} + b'_{\mathrm{in}})/2$.
+\item \emph{Possibly shared homes:} if the two adjacent singletons have positive weights $a > b' > 0$, pay $a/2$ when only the heavier donor points in, $b'/4$ when only the lighter donor points in, $(a + b')/4$ when both point in, and $0$ when neither points in (interchanging roles if $b' > a > 0$). If $a = b' > 0$, pay $a/2$ whenever at least one points in, and $0$ otherwise.
+\end{enumerate}
+
+\begin{theorem}[Finite-minimum cross-axis cancellation]\label{thm:finite-min}
+Let $w_0 \in \{-, +\}^{7 \times 11}$ minimize the finite gap-weighted payment sum
+\begin{equation}\label{eq:finite-sum}
+P(w) := \sum_{b=0}^{6} \sum_{j=0}^{11} \delta_{b,j}\, p_{b,j}(w).
+\end{equation}
+Suppose that for this single word $w_0$, test vectors $f^{(0)}, \dots, f^{(6)}$ (constructed as in Proposition~\ref{prop:isometry} from normalized heights $h_{b,j}$) satisfy both:
+\begin{itemize}
+\item[\textup{(i)}] every interior donor $i$ on axis $b \ne c(i)$ obeys $\bigl(Z_{c(i)}(P^+) - Z_{c(i)}(P^-)\bigr)^2 \ge a_{i,b}$; and
+\item[\textup{(ii)}] every cut $k = (b, j)$ with normalized prefix mass $s_k = \mu(P_k)/T$ and axis price $g_b \in [0, 1/4)$ obeys
+\[
+s_k(1 - s_k) \le h_k^2 + p_k(w_0) + g_b.
+\]
+\end{itemize}
+Then
+\begin{equation}\label{eq:finite-min-bound}
+P(w_0) \le \sum_{b=0}^{6} \sum_{j=0}^{11} \delta_{b,j} \sum_{c \ne b} Z_c(P_{b,j})^2,
+\end{equation}
+and consequently
+\begin{equation}\label{eq:global-energy}
+14 = \sum_{b=0}^{6} E_b \le \sum_{b=0}^{6} \left( \sum_{j=0}^{12} \frac{(h_{b,j} - h_{b,j-1})^2}{d_{b,j}} + g_b T L_b \right).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Fix the test vectors $f^{(0)}, \dots, f^{(6)}$ chosen for $w_0$. For each interior donor $i$ on axis $b$ with home $c = c(i) \ne b$ and adjacent prefixes $P^-, P^+$, write $X := Z_c(P^-)$ and $Y := Z_c(P^+)$. By hypothesis~(i),
+\[
+a_{i,b} \le (Y - X)^2 \le 2(X^2 + Y^2).
+\]
+Construct a random comparison word $W'$ as follows. Draw a single uniform random variable $U \sim \mathrm{Unif}[0,1]$ shared across all seven axes. Number the eleven interior positions on each axis $1, \dots, 11$ afresh. If $X^2 + Y^2 > 0$, set $\pi_i := X^2/(X^2 + Y^2) \in [0,1]$ (and $\pi_i := 0$ if $X^2 + Y^2 = 0$, in which case $a_{i,b} = 0$). At odd positions, direct $i$ to the preceding cut when $U < \pi_i$ and to the following cut otherwise; at even positions, direct $i$ to the preceding cut when $U > 1 - \pi_i$ and to the following cut otherwise.
+
+For any donor $i$, its marginal probability of pointing into an adjacent cut with prefix $P$ is $u = Z_c(P)^2 / (X^2 + Y^2)$ (when $X^2 + Y^2 > 0$), so $a_{i,b}\, u / 2 \le Z_c(P)^2$ by $a_{i,b} \le 2(X^2 + Y^2)$ (and trivially when $a_{i,b} = 0$). Moreover, because adjacent positions have opposite parity, the two events directing the left and right singletons inward toward any interior cut $k = (b, j)$ are both lower tails (or both upper tails) of $U$, and are therefore \emph{nested}. Letting $a, b'$ be their weights and $u, v \in [0,1]$ their inward probabilities, the expected payment $\E[p_k(W')]$ is bounded as follows:
+\begin{enumerate}
+\item \emph{Distinct homes:} $\E[p_k(W')] = \frac{1}{2}(au + b'v) \le Z_{c_1}(P_k)^2 + Z_{c_2}(P_k)^2 \le \sum_{c \ne b} Z_c(P_k)^2$, since $c_1 \ne c_2$ are both different from $b$. (The same bound holds with one positive donor.)
+\item \emph{Possibly shared homes:} if $a > b' > 0$, nesting gives $\mathbb{P}(\text{both}) = \min(u, v)$, so
+\[
+\E[p_k(W')] =
+\begin{cases}
+\dfrac{a}{2}(u - v) + \dfrac{a+b'}{4} v = \dfrac{au}{2} + \dfrac{b' - a}{4} v \le \dfrac{au}{2}, & u \ge v, \\[8pt]
+\dfrac{b'}{4}(v - u) + \dfrac{a+b'}{4} u = \dfrac{au + b'v}{4} \le \dfrac{\max(au, b'v)}{2}, & v \ge u.
+\end{cases}
+\]
+By symmetry the same bound $\frac{1}{2}\max(au, b'v)$ holds for $b' > a > 0$, while for $a = b' > 0$ nesting gives $\E[p_k(W')] = \frac{a}{2}\max(u, v)$. In every case,
+\[
+\E[p_k(W')] \le \frac{1}{2}\max(au, b'v) \le \max\bigl(Z_{c_1}(P_k)^2, Z_{c_2}(P_k)^2\bigr) \le \sum_{c \ne b} Z_c(P_k)^2,
+\]
+requiring only a single leakage component even when $c_1 = c_2$, and remaining valid when $c_1 \ne c_2$.
+\end{enumerate}
+(Note that the $7 \times 11 = 77$ thresholds partition $[0,1]$ into at most $78$ subintervals of positive length, so $W'$ takes at most $78$ values.) By minimality of $w_0$ and linearity of expectation,
+\[
+P(w_0) \le \E[P(W')] = \sum_{b=0}^6 \sum_{j=0}^{11} \delta_{b,j}\, \E[p_{b,j}(W')] \le \sum_{b=0}^6 \sum_{j=0}^{11} \delta_{b,j} \sum_{c \ne b} Z_c(P_{b,j})^2,
+\]
+proving~\eqref{eq:finite-min-bound}. Multiplying hypothesis~(ii) by $T \delta_{b,j}$, summing over all cuts and axes, and applying~\eqref{eq:cut-energy}, \eqref{eq:finite-min-bound}, and the summed form of~\eqref{eq:axis-leakage} yields~\eqref{eq:global-energy}.
+\end{proof}
+
+Two structural advantages of Theorem~\ref{thm:finite-min} are central to our verification. First, the verifier bounds \emph{every} word $w$ uniformly, so it never needs to know the true gaps $\delta_{b,j}$ or identify $w_0$. Second, $w_0$ is chosen first and the test heights $h_{b,j}$ are selected afterward for that fixed word, completely bypassing any fixed-point theorem or cut-by-cut inequality.
+
+\subsection{Dimension-free scope and sharp payment polytope}\label{subsec:dim-free}
+
+Theorem~\ref{thm:finite-min} does not depend on dimension seven or on Manhattan geometry. Let $\mathcal{G}$ be any finite collection of vertex-disjoint paths with nonnegative vertex weights $\delta_v \ge 0$, where each edge $e = uv$ carries a fixed commitment $a_e \ge 0$ and an orthogonal projection $R_e$ on a Hilbert space $\mathcal{H}$. Call a vector field $Z$ on the vertices \emph{admissible} if $\|R_e(Z_u - Z_v)\|^2 \ge a_e$ for every edge $e = uv$. Mark two adjacent edges at a vertex as \emph{separate} only when their projections have orthogonal ranges, and as \emph{possibly shared} otherwise.
+
+\begin{theorem}[Dimension-free scope and sharp payment table]\label{thm:dim-free}
+\mbox{}
+\begin{enumerate}
+\item[\textup{(a)}] With the payment rule of Section~\ref{subsec:finite-min-thm}, any direction word $w_0$ minimizing $\sum_v \delta_v p_v(w)$ satisfies $\sum_v \delta_v p_v(w_0) \le \sum_v \delta_v \|Z_v\|^2$ simultaneously for every admissible field $Z$ (including fields chosen after $w_0$).
+\item[\textup{(b)}] For two possibly shared commitments $a \ge b > 0$, a general table paying $A, B, C \ge 0$ for first-only, second-only, and both pointing in (and $0$ for neither) obeys $\E[p(W')] \le \frac{1}{2}\max(au, bv)$ for all inward probabilities $u, v \in [0, 1]$ under the nested comparison if and only if
+\begin{equation}\label{eq:polytope}
+A \le \frac{a}{2}, \qquad B \le \frac{b}{2}, \qquad C \le \frac{a}{2}, \qquad (a - b)B + bC \le \frac{ab}{2}.
+\end{equation}
+For $a > b > 0$, our table $(A, B, C) = (a/2, b/4, (a+b)/4)$ saturates the first and fourth constraints of~\eqref{eq:polytope}, so no single entry can be increased without violating this comparison.
+\item[\textup{(c)}] Pointwise dominance at every vertex fails in general: on a single edge of commitment $a = 1$ with endpoint values $Z_u = -1/2$, $Z_v = 1/2$ and weights $\delta_u = \delta_v = 1$, either direction charges $1/2$ at its chosen endpoint---strictly exceeding $\|Z\|^2 = 1/4$ there---whereas the summed inequality holds with equality ($1/2 = 1/4 + 1/4$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(a) repeats the proof of Theorem~\ref{thm:finite-min} verbatim with $X = R_e Z_u$, $Y = R_e Z_v$, and squared norms in $\pi_e = \|X\|^2 / (\|X\|^2 + \|Y\|^2)$; orthogonal ranges sum to at most $\|Z_v\|^2$ while shared ranges take the maximum, also at most $\|Z_v\|^2$. For part~(b), under nesting the expected payment $E(u,v)$ is homogeneous of degree $1$ and piecewise linear on $[0, \infty)^2$: $E(u,v) = A(u-v) + Cv$ for $u \ge v$ and $B(v-u) + Cu$ for $v \ge u$. Its ratio to $\frac{1}{2}\max(au, bv)$ attains its maximum on the four boundary rays $(1,0), (1,1), (b/a, 1), (0,1)$, where $E(u,v) \le \frac{1}{2}\max(au, bv)$ evaluates directly to the four inequalities in~\eqref{eq:polytope}. Substituting $(A, B, C) = (a/2, b/4, (a+b)/4)$ gives $A = a/2$ and $(a-b)(b/4) + b(a+b)/4 = ab/2$. Part~(c) is immediate by direct evaluation.
+\end{proof}
+
+\section{Chamber Vertices, Normalized Convexity, and Matching Separation}\label{sec:chambers}
+
+To bound $\sum_{a=0}^6 E_a < 14$ across every real mass vector in a closed box $B = \prod_{i=0}^{m-1} [l_i, u_i] \cap R_m$ with intervals clipped to $[l_i, u_i] \subseteq [2, 12]$, we subdivide $B$ into finitely many \emph{chambers} where the span charge is convex, prove that testing a finite rational vertex set suffices for all real vectors in the chamber, and separate high/low owner matchings in the hardest terminal regions.
+
+\subsection{Chamber vertices and the List Lemma}\label{subsec:list-lemma}
+
+For a box $B$ of ordered masses with clipped intervals $[l_i, u_i] \subseteq [2, 12]$, let $H := \mu_0$ denote the largest mass, and let $D$ be the finite set consisting of all clipped interval endpoints $l_i, u_i$ together with the fixed nonowner mass $2$ (so the outer facet $\mu_0 = 12$ of $R_m$ is automatically anchored in $D$ whenever reached). A \emph{chamber} of $B$ specifies, for each rank $i$ (including the fixed nonowner mass $2$), whether $2\mu_i \ge H$ or $2\mu_i \le H$ (allowing equality on either side; in particular, $H \le 4$ is the chamber where $2\mu_i \ge H$ for all ranks). The chambers are closed polytopes covering $B$.
+
+\begin{lemma}[List Lemma and vertex characterization]\label{lem:list}
+Every extreme point (vertex) $\mu$ of a chamber of $B$ satisfies $H \in D \cup 2D$ (where $2D = \{2d : d \in D\}$) and $\mu_i \in (D \cup \{H, H/2\}) \cap [l_i, u_i]$ for every owner rank $i$. Conversely, a feasible chamber point $\mu$ is a vertex if and only if every connected component of the active-equality graph (joining ranks with $\mu_i = \mu_j$ or $2\mu_i = H$) contains an anchored coordinate (either a fixed nonowner mass or a rank at its interval bound $l_i$ or $u_i$).
+\end{lemma}
+
+\begin{proof}
+At any feasible point $\mu$ of a chamber, form the graph on ranks $\{0, \dots, 14\}$ whose edges record active ordering equalities $\mu_i = \mu_j$ and active half-top equalities $2\mu_i = H$. If some connected component $K$ contains no anchored coordinate, then scaling every coordinate in $K$ simultaneously by $1 + \varepsilon$ or $1 - \varepsilon$ for sufficiently small $\varepsilon > 0$ preserves all active equalities and all strict inequalities, expressing $\mu$ as the midpoint of two distinct feasible points. Hence at every vertex, every component contains an anchor. Any component not containing $H$ consists solely of equal masses and therefore equals its anchor in $D$. The component containing $H$ takes values in $\{H, H/2\}$, so either $H$ or $H/2$ is an anchor in $D$, forcing $H \in D \cup 2D$ and every coordinate into $D \cup \{H, H/2\}$.
+
+Conversely, if every component contains an anchor, the active equalities uniquely determine all coordinates in each component. Any pair of feasible points whose midpoint is $\mu$ must satisfy every active equality of $\mu$, hence must coincide with $\mu$; thus $\mu$ is a vertex.
+\end{proof}
+
+Doubled grid units represent $H/2$ exactly as integers throughout. The converse provides a linear-time vertex recognizer (marking equal-mass runs that hit a bound or fixed mass, merging the top run with the half-top run when present, and checking that all components are marked), while retaining redundant points from the finite list $D \cup 2D$ only makes an upper bound more conservative.
+
+\subsection{Normalized polytope and Dirichlet convexity}\label{subsec:convexity}
+
+For a chamber vertex $v$ with total mass $T_v = \sum_i v_i$, set its normalized vector $x(v) := v / T_v$.
+
+\begin{proposition}[Normalized convexity]\label{prop:convexity}
+Fix a chamber, a physical owner layout, fine orders and end pairs on each axis, a direction word $w_0$, a matching class, and a box-wide price and commitment schedule. Suppose that at every vertex $v$ of the chamber there exist nonnegative test heights $h(v)$ satisfying the common affine cut inequalities (Appendix~\ref{subsec:affine}) and direct home-end floors (Appendix~\ref{subsec:floors}) for this fixed physical choice, such that the total Dirichlet energy plus span charge is strictly below $14$. Then the same strict bound $< 14$ holds at every real mass vector $\mu$ in the chamber.
+\end{proposition}
+
+\begin{proof}
+Write $\mu = \sum_v a_v v$ as a convex combination of chamber vertices ($a_v \ge 0$, $\sum_v a_v = 1$). Setting $b_v := a_v T_v / T$ gives $b_v \ge 0$, $\sum_v b_v = 1$, and $x = \mu / T = \sum_v b_v x(v)$ (conversely, the fixed nonowner coordinate recovers $T$ from $x$). Because the affine cut constraints and home-end floors are common affine lower bounds (including nonnegativity) across the box, the interpolated heights $h := \sum_v b_v h(v)$ remain feasible at $x$ (and satisfy the home-end guarantees, as verified in Appendix~\ref{subsec:floors}).
+
+For every step $j$ of normalized width $d_j(v) \ge 2/180 > 0$, the Cauchy--Schwarz inequality gives
+\[
+\frac{\bigl(\sum_v b_v \Delta h_j(v)\bigr)^2}{\sum_v b_v d_j(v)}
+\le \sum_v b_v \frac{\bigl(\Delta h_j(v)\bigr)^2}{d_j(v)}.
+\]
+For the span charge on axis $a$ with end quartet $Q$, let $e \in Q$ be its smallest rank (hence heaviest member throughout the chamber). By Lemma~\ref{lem:radii}, $g_a T L_a \le g_a \min(1/x_e, 2/x_0)$. Because the chamber fixes which of $2\mu_e$ and $\mu_0$ is larger (including on the tie face), this reciprocal bound is convex on the chamber in the normalized coordinates $x$. Adding the span charges to the Dirichlet energies at each vertex before taking any maximum over orders or matchings therefore preserves the strict upper bound $< 14$ at $\mu$.
+\end{proof}
+
+Crucially, Proposition~\ref{prop:convexity} requires only that feasible heights exist at each vertex for the same physical choice; the particular maximizing order, matching, or bounding tier that certifies each vertex may vary from vertex to vertex.
+
+\subsection{Block-split matching separation}\label{subsec:matching}
+
+For thirteen and fourteen owners, a matching pairs the sorted multiset of fourteen end occurrences (for 13A, inserting a second copy of the repeated owner; for 13B, appending code~$15$; for $m = 14$, taking ranks $0, \dots, 13$). Recursively pairing the least unused occurrence with any remaining occurrence of a different code enumerates every valid matching, including mass ties, with the count of removed pairs fixing the current axis index.
+
+In the terminal verifier release (version~26), difficult boxes are split by an even integer $k \in \{2, 4, 6, 8, 10, 12\}$ into \emph{high} ranks ($< k$) and \emph{low} codes ($\ge k$, including code~$15$).
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Class~A} consists of matchings whose first $k/2$ axes carry only high codes and whose remaining $7 - k/2$ axes carry only low codes. By counting slots, no high owner can repeat in Class~A, so the high and low matchings are completely independent; for fixed tables, the total score is the sum of the separate high-block and low-block maxima, and owners in different blocks are certified to have distinct home axes.
+\item \textbf{Class~B} is the complement of Class~A. A single state bit in the matching recurrence tracks whether the block condition has already been violated, accepting at exhaustion precisely those states with the bit set (including violations occurring on the final axis) while excluding impossible continuations via guarded negative sentinels.
+\end{itemize}
+Because every realized matching belongs to Class~A or Class~B, certifying each class separately with its own price vector and commitment table covers all matchings on the box.
+
+\section{Exhaustive Closure Across Owner Counts \texorpdfstring{$m = 0, \dots, 14$}{m = 0, ..., 14}}\label{sec:closure}
+
+We now assemble the five computational regimes covering all owner counts $m \in \{0, \dots, 14\}$. Full auxiliary inequalities, integer-arithmetic bounds, and partition proofs appear in Appendices~\ref{app:energy} and~\ref{app:lower}; Table~\ref{tab:closure} and Figure~\ref{fig:closure} summarize the exact certified counts and margins.
+
+\begin{theorem}[Two-exhibit reduction through ten owners]\label{thm:lower}
+Every fifteen-point configuration with at most ten owners satisfies the hypotheses of either Exhibit~16 (13,115 certified leaves, maximum upper bound $\le 13.999994380$) or Exhibit~17 (480 certified leaves, maximum upper bound $\le 13.999983474$). In particular, no configuration with $m \le 10$ exists.
+\end{theorem}
+
+\begin{proof}[Proof outline (complete details in Appendix~\ref{subsec:lower-red})]
+Order all fifteen labels by decreasing mass $m_1 \ge \cdots \ge m_{10} \ge 2$ (with $m_{11} = \cdots = m_{15} = 2$), and let $b_1 \ge \cdots \ge b_7$ be the seven per-axis maximum end masses. Because each axis supplies at most two original private tips, $b_j \ge m_{2j-1}$ for $1 \le j \le 5$. If $b_6 \ge m_{10}$, the primary end floors $(m_1, m_3, m_5, m_7, m_9, m_{10}, 2)$ and the three-axis width bound of Appendix~\ref{subsec:span} satisfy every hypothesis of Exhibit~16 (covering all $m < 10$ and all $m = 10$ reaching at least six axes). If $b_6 < m_{10}$, then $m_{10} > 2$, so all ten owners occupy both ends of the first five axes while the last two axes contain only nonowners at their ends---precisely the hypothesis of Exhibit~17.
+\end{proof}
+
+\noindent\textbf{Eleven owners ($m = 11$).}
+The two possible profiles $(0,3,4)$ and $(1,1,5)$ are closed by the hybrid endpoint-price bounds, four-wide span inequalities, five-label forced-occurrence analysis, and pooled $h \in \{6, 8\}$ estimates of Appendix~\ref{subsec:eleven}: Exhibits~18--22 close all $12{,}369$ cells of $(0,3,4)$ (with Exhibit~22 closing the six pooled cases; largest outward bound $\le 13.999997415$), and Exhibits~23--25 close all $11{,}248$ cells of $(1,1,5)$ (largest outward bound $\le 13.999996191$).
+
+\noindent\textbf{Twelve owners ($m = 12$).}
+Transfer reduces $(1,0,6)$ to $(0,2,5)$ with $62{,}370$ layouts (Section~\ref{subsec:profiles}). An initial exact partition of $R_{12}$ into $10{,}218$ regions closes $3{,}685$ cells immediately and leaves $6{,}533$ pending cells. Subsequent geometric, width, and five-label reductions leave a baseline of $1{,}560$ original case identifiers covering $15{,}506$ leaves. Starting from this baseline, a verified $218$-transition chain of affine certificates (Appendix~\ref{app:energy}) discharges every remaining case and layout subset until zero cases remain open (largest recorded whole-case rational bound $120{,}259{,}084{,}273 / 2^{33} \le 13.9999999983$), with the final four cases closing on Transition~218 ($891$ targets, $864{,}368$ physical (target, layout) assignments).
+
+\noindent\textbf{Thirteen and fourteen owners ($m = 13, 14$).}
+Both top branches combine exact rational volume partitions (Lemma~\ref{lem:boundary}), conservative outward-directed rounding in the historical prefix and lower-owner kernels, and exact $128$-bit integer arithmetic in the terminal affine verifiers (versions~25--26, Sections~\ref{sec:finite-min}--\ref{sec:chambers} and Appendix~\ref{app:energy}), scaled in integer ticks of $2^{-34}$ so that the strict threshold is
+\[
+\mathrm{STRICT} := 14 \cdot 2^{34} = 240{,}518{,}168{,}576,
+\]
+with equality rejected and every upward-rounded step/fee and downward-rounded saving computed in exact integer arithmetic (Table~\ref{tab:rounding}). Each branch starts from a frozen exact root partition of $R_m$ verified in exact rational arithmetic to have disjoint interiors and normalized volume exactly $1$ (ensuring full boundary coverage by Lemma~\ref{lem:boundary}), and exhausts $100\%$ of the volume in three stages:
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item \emph{Historical prefix:} $104{,}442$ leaves ($99.975819\%$ volume) for $m = 13$ and $247{,}334$ leaves ($95.613308\%$ volume) for $m = 14$, including $2{,}451$ ($m = 13$) and $628$ ($m = 14$) zero-vertex records certified directly by the exact rational width exclusion of Lemma~\ref{lem:zero-vertex}.
+\item \emph{First filter:} $5{,}928$ leaves ($0.002199\%$, max $240{,}518{,}153{,}323$) for $m = 13$ and $48{,}423$ leaves ($0.769213\%$, max $240{,}518{,}163{,}272$) for $m = 14$.
+\item \emph{Terminal inventory:} Every surviving target---$62{,}644$ targets ($0.021982\%$, $222{,}390$ checker uses across $210{,}411$ distinct inputs) for $m = 13$, and $237{,}664$ targets ($3.617479\%$, $480{,}681$ checker uses across $447{,}232$ distinct inputs) for $m = 14$---is covered with $0$ missing targets, exact rational volume sum equal to $1$, and independent producer/checker digest pairing across releases v20--v26.
+\end{enumerate}
+The largest recorded terminal scores are $240{,}518{,}168{,}574$ for $m = 13$ (margin $2$ ticks $= 2^{-33} \approx 1.16 \times 10^{-10}$) and $240{,}518{,}168{,}575$ for $m = 14$ (margin $1$ tick $= 2^{-34} \approx 5.82 \times 10^{-11}$; both $1$-tick-margin $m = 14$ archive targets, named \texttt{slot11} and \texttt{slot17} in Tier~1, are independently recomputed in Appendix~\ref{app:verify}, where an exact full-vertex diagnostic rerun drops their closest rows to $239{,}547{,}186{,}010$ and $237{,}944{,}405{,}557$ respectively).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{fig3_closure_exhaustion.pdf}
+\vspace{-0.4\baselineskip}
+\caption{(a)~Certified partition leaves across all five owner-count regimes $m \le 10$ through $m = 14$ (log scale), highlighting the tightest maximum score $14 - 2^{-34}$ ($1$-tick margin) at $m = 14$. (b)~Exact three-stage exhaustion of remaining uncovered volume for $m = 13$ and $m = 14$, dropping from the full root box ($1$) through the historical prefix and first filter to exact residual $0$ (normalized covered volume $= 1$, plotted on the baseline marked $0^*$).}
+\label{fig:closure}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.08}
+\caption{Complete exhaustive closure across owner counts $m = 0, \dots, 14$ (strict contradiction threshold $14$, or $14 \cdot 2^{34} = 240{,}518{,}168{,}576$ in $2^{-34}$ ticks).}
+\label{tab:closure}
+\begin{tabular}{@{}clrrl@{}}
+\toprule
+$m$ & Profiles & Certified leaves / cases & Open & Largest certified bound \\
+\midrule
+$0\text{--}10$ & 2-exhibit reduction (Exh.~16--17) & $13{,}595$ leaves & $0$ & $\le 13.999994380$ \\
+$11$ & $(0,3,4)$, $(1,1,5)$ (Exh.~18--25) & $23{,}617$ cells & $0$ & $\le 13.999997415$ \\
+$12$ & $(1,0,6)\!\to\!(0,2,5)$ ($62{,}370$ layouts) & $15{,}506$ leaves ($218$ links) & $0$ & $\le 13.9999999983$ ($1{,}560$ IDs) \\
+$13$ & $(0,1,6)$ and $(0,0,7)$ & $173{,}014$ ($62{,}644$ term.) & $0$ & $240{,}518{,}168{,}574$ ($2$ ticks below) \\
+$14$ & $(0,0,7)$ & $533{,}421$ ($237{,}664$ term.) & $0$ & $240{,}518{,}168{,}575$ ($1$ tick below) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The fourteen signed standard basis vectors $\pm e_1, \dots, \pm e_7 \in \R^7$ form an equilateral set in $\lones{7}$ at pairwise distance $2$, so $e(\lones{7}) \ge 14$. Conversely, any equilateral set of size $\ge 15$ contains fifteen points rescaled to pairwise distance $1$. By Section~\ref{sec:clipping}, coordinate clipping yields a valid configuration with $m \in \{0, \dots, 14\}$ owners satisfying $\sum_{a=0}^6 E_a = 14$ and ordered reciprocal masses in $R_m$. For $m \le 10$, Theorem~\ref{thm:lower} (Exhibits~16--17) forces $\sum_{a=0}^6 E_a < 14$; for $m = 11$, the hybrid endpoint-price, span, and pooled bounds of Appendix~\ref{subsec:eleven} (Exhibits~18--25) likewise force $\sum_{a=0}^6 E_a < 14$ on both profiles $(0,3,4)$ and $(1,1,5)$. For $m \in \{12, 13, 14\}$, the exact partitions, chamber-vertex convex reductions (Proposition~\ref{prop:convexity}), finite-minimum cross-axis bounds (Theorem~\ref{thm:finite-min}), and integer-arithmetic certificates summarized in Table~\ref{tab:closure} (and detailed in Appendices~\ref{app:energy}--\ref{app:verify}) force $\sum_{a=0}^6 E_a < 14$ everywhere on $R_m$, a contradiction. Thus $e(\lones{7}) = 14$.
+\end{proof}
+
+\section{Discussion}\label{sec:discussion}
+
+Theorem~\ref{thm:main} confirms Kusner's $2d$ bound through dimension seven, while Chalmers and Ziegler~\cite{CZ26b} have announced that the bound fails in arbitrarily large dimensions, with unbounded ratios $e(\lones{d})/(2d)$. Together, these results sharpen three natural open directions.
+
+\noindent\textbf{Open Question 6.1 (Exact threshold dimension $d \ge 8$).}
+What is the smallest $d \ge 8$ with $e(\lones{d}) > 2d$? In particular, does $e(\lones{8}) = 16$ hold, or does a $17$-point equilateral set already exist in $\lones{8}$? Narrowing the gap between $d = 7$ and~\cite{CZ26b} is now the central quantitative problem for equilateral sets in Manhattan space.
+
+\smallskip
+\noindent\textbf{Open Question 6.2 (Obstructions to the dimension-free finite-minimum test).}
+Theorem~\ref{thm:dim-free} applies in any dimension $d$, yet $e(\lones{d}) > 2d$ occurs for large $d$, so this sufficient criterion must eventually fail to push $\sum_{a=0}^{d-1} E_a$ below $2d$ for $2d + 1$ points. Identifying the smallest $d$ where it breaks down---and whether that matches the true threshold or a looser energy relaxation---would clarify the geometric limits of cut-energy methods.
+
+\smallskip
+\noindent\textbf{Open Question 6.3 (Machine-checked formalization).}
+Our finite certificates, integer verification kernels, and discrete-bin partitions are completely finite, while the analytical reductions use only elementary calculus and convexity. Formalizing both the analytical lemmas and an optimized checker in a proof assistant such as Lean~4 would yield a single machine-checked proof of $e(\lones{7}) = 14$.
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, steered by the author in a continuous critical dialogue, variously with Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result and claim in this paper and assumes full responsibility for its correctness.
+
+\appendix
+
+\section{Energy Estimates, Affine Bounds, Direct Floors, and Integer Arithmetic}\label{app:energy}
+
+This appendix records the exact one-axis continuous envelopes, common box-wide affine bounds, direct end-floor commitments, path dynamic program, and integer-rounding soundness inequalities supporting Sections~\ref{sec:finite-min}--\ref{sec:closure}.
+
+\subsection{One-axis continuous envelopes and total-mass monotonicity}\label{subsec:one-axis}
+
+Let $A_a, B_a$ be the two end-pair masses on axis $a$; each pair has mass at least $u_e + 2$, where $u_e$ is the mass of its designated owner (or $2$ if undesignated). If $k$ ends are marked (meaning designated, counting multiplicities, with every owner appearing at least once among the marked ends so $k \ge m$), then $T \le T_{\mathrm{ub}} := 2(15 - k) + \sum_{\mathrm{marked}} u_e$ because each owner's excess mass above $2$ is counted at least once. Writing $s_k = \mu(P_{a,k}) \in [A_a, T - B_a]$ and dropping the nonnegative cross terms in Proposition~\ref{prop:isometry} shows that whenever $\varphi_k^2 \ge q_T(s_k) - \lambda$ for $\lambda \in [0, T/4)$,
+\[
+E_a = \sum_{k=0}^{11} \delta_{a,k} q_T(s_k) \le \lambda L_a + \sum_{j=0}^{12} \frac{(\varphi_j - \varphi_{j-1})^2}{\mu_{\mathrm{step}, j}}.
+\]
+By Jensen's inequality on each mass step $[s_{j-1}, s_j]$, the discrete Dirichlet sum is bounded above by $\int_0^T \varphi'(s)^2\,ds$ for any piecewise-$C^1$ envelope $\varphi$ with $\varphi(0) = \varphi(T) = 0$ and $\varphi(s)^2 \ge q_T(s) - \lambda$ on $[A_a, T - B_a]$.
+
+\needspace{4\baselineskip}
+\begin{lemma}[Hybrid envelope and span/endpoint specializations]\label{lem:hybrid}
+For any nonconstant axis $a$, lower bounds $0 < A \le A_a$ and $0 < B \le B_a$, and $\lambda \in [0, T/4)$ with $s_1 := \max(A, 2\lambda) < s_2 := T - \max(B, 2\lambda)$, setting $\varphi(s) = \sqrt{q_T(s) - \lambda}$ on $[s_1, s_2]$ with linear shoulders to $0$ on $[0, s_1]$ and $[s_2, T]$ gives
+\[
+E_a \le H_\lambda(T) := \frac{\varphi(s_1)^2}{s_1} + \frac{\varphi(s_2)^2}{T - s_2} + I(s_2) - I(s_1) + \lambda L_a,
+\]
+where $I(s) := \frac{1}{T}\bigl[c \operatorname{artanh}\bigl((s - T/2)/c\bigr) - (s - T/2)\bigr]$ and $c := \frac{T}{2}\sqrt{1 - 4\lambda/T}$. Specializing yields:
+\begin{itemize}
+\item \emph{Span bound:} taking $\lambda = TR/(R+1)^2$ ($R > 1$) and $s_1 = 2\lambda$, $s_2 = T - 2\lambda$ gives $E_a \le a(R) + b(R) T L_a$ with $a(R) = \frac{R-1}{2(R+1)}\log R$, $b(R) = \frac{R}{(R+1)^2}$, and $g(Q) := \inf_{R>1}(a(R) + b(R)Q)$.
+\item \emph{Endpoint bound:} taking $\lambda = 0$ on $[A_a, T - B_a]$ gives $E_a \le 1 + \frac{1}{4}\bigl[\ell(T, A_a) + \ell(T, B_a)\bigr]$, where $\ell(T, u) := \log(T - u) - \log u$.
+\end{itemize}
+Moreover, replacing $T$ by any larger $T' = T + \Delta$ ($\Delta \ge 0$) at fixed $\lambda, A, B$ can only increase the admissible envelope bound $H_\lambda$.
+\end{lemma}
+
+\begin{proof}
+Direct differentiation gives $I'(s) = \varphi'(s)^2$, and $\frac{d}{ds}\bigl((q_T(s)-\lambda)/s^2\bigr) = (2\lambda - s)/s^3$ shows that the left linear shoulder dominates $\sqrt{q_T(s) - \lambda}$ whenever $s \le 2\lambda$, with matching slope at $2\lambda$ (and similarly on the right). Writing $\alpha = \lambda/T$, $t = \sqrt{1 - 4\alpha}$, $u = s_1/T$, $v = 1 - s_2/T$, and $z(s) = \operatorname{artanh}((2s-1)/t)$ expresses the non-span term as $1 - \alpha/u - \alpha/v + \frac{t}{2}(z(1-v) - z(u))$, which reduces directly to the span and endpoint formulas. For total-mass monotonicity, take $\Phi$ to be the optimal envelope on $[0, T']$. Since $\Phi(0) - \Phi(\Delta) \le 0 \le \Phi(T) - \Phi(T+\Delta)$, there exists $t_0 \in [0, T]$ with $\Phi(t_0) = \Phi(t_0 + \Delta)$. Splicing $\Phi(t)$ on $[0, t_0]$ with $\Phi(t+\Delta)$ on $[t_0, T]$ yields a continuous piecewise-$C^1$ envelope $\tilde{\Phi}$ on $[0, T]$ that drops the nonnegative integral over $[t_0, t_0 + \Delta]$ while remaining admissible for $(T, \lambda, A, B)$ because $q_{T'}(t) - q_T(t) = \Delta t^2/(TT') \ge 0$ and $q_{T'}(t+\Delta) - q_T(t) = \Delta(T-t)^2/(TT') \ge 0$. Because $\varphi$ on $[0, T]$ is concave, linear outside $[s_1, s_2]$, and equals $\sqrt{q_T - \lambda}$ on $[s_1, s_2]$, integration by parts gives $\int_0^T (\tilde{\Phi}')^2 - \int_0^T (\varphi')^2 = \int_0^T (\tilde{\Phi}' - \varphi')^2 - 2\int_0^T (\tilde{\Phi} - \varphi)\,d\varphi' \ge 0$, proving $H_\lambda(T) \le H_\lambda(T')$.
+\end{proof}
+
+\subsection{Common affine bounds and local drops}\label{subsec:affine}
+
+In normalized units $s \in [0,1]$, fix an integer price parameter $1 \le t \le 999$ on an axis and put $R := t/2000$, $g := 1/4 - R^2$. With cross-axis credit $p \ge 0$, the cut obstacle is $\sqrt{[s(1-s) - g - p]_+} = \sqrt{[R^2 - p - (s-1/2)^2]_+}$. Let $H_g(s)$ be the uncharged central arc $\sqrt{s(1-s)-g}$ on $[2g, 1-2g]$ continued linearly by its tangents to $0$ at $s = 0$ and $s = 1$.
+
+For each labeled prefix, fix the supporting tangent $L(s)$ to $H_g$ at its normalized mass in the box midpoint vector (using the corresponding shoulder tangent outside $[2g, 1-2g]$). Writing its unit normal as $(A, B)$ with $B > 0$ gives $B L(s) = R - A(s - 1/2)$, so $L$ dominates $H_g$ and is nonnegative on $[0, 1]$. The same normal supports the smaller circle of radius $\sqrt{[R^2 - p]_+}$, so nonnegativity and the single box-wide affine inequality
+\begin{equation}\label{eq:paid-affine}
+h \ge L(s) - \left(1 - \sqrt{[1 - p/R^2]_+}\right) L(1/2)
+\end{equation}
+suffice. In height ticks $K := 2^{32}$, rounding $K L(0), K L(1)$ upward to integers $a, b$ gives $\bar{L}(s) := ((1-s)a + sb)/K \ge L(s)$ and $\max(0, a+b-2)/(2K) \le L(1/2)$; setting $r := \lceil K\sqrt{[1-p/R^2]_+}\rceil$, the integer downward shift $\lfloor (K-r)\max(0,a+b-2)/(2K)\rfloor$ is a valid box-wide paid drop bound, and complementary prefixes simply exchange $a$ and $b$.
+
+At a mass vector, let $h$ be the baseline $\bar{L}$ at an interior knot, $h_L, h_R$ its adjacent baseline heights (with $0$ at the external boundaries), and $d_L, d_R$ the adjacent step widths. Lowering $h$ by $u \ge 0$ without crossing the paid row, $0$, or any applicable end floor saves
+\[
+2u\left(\frac{h - h_L}{d_L} - \frac{h_R - h}{d_R}\right) - u^2\left(\frac{1}{d_L} + \frac{1}{d_R}\right)
+\]
+in Dirichlet energy. Setting $u = 0$ at a nonpositive bend and capping $u$ by the chord maximizer guarantees nonnegative savings; lowering adjacent knots $j, j+1$ simultaneously adds an extra nonnegative cross-saving $2 u_j u_{j+1} / d_{j+1}$, so omitting cross-savings yields a sound additive upper bound with one local saving per cut.
+
+\subsection{Guaranteed direct floors and earlier uniform weights}\label{subsec:floors}
+
+Consider a physical end pair $\{i, j\}$ of owner $i$ on its designated home axis $a$ (taking only the first occurrence if repeated). For $m = 12$, possible homes and companions are taken over the listed layouts; for $m \in \{13, 14\}$, unrestricted schedules allow any companion, with rank $0$ homed on axis $0$ and rank $i > 0$ first homed no later than axis $i+1$ ($m=13$) or $i$ ($m=14$), while Class~A restricts to same-block axes and shared homes.
+
+\noindent\textbf{Direct floors (versions 25--26).}
+Given raw box bounds $[l_k, u_k]$ (with nonowners fixed at $2$), set for each possible home and companion
+\[
+s_- := \frac{l_i + l_j}{l_i + l_j + \sum_{k \ne i,j} u_k},
+\qquad
+s_+ := \frac{u_i + u_j}{u_i + u_j + \sum_{k \ne i,j} l_k},
+\qquad
+\rho := \left(\frac{l_i}{l_i + u_j}\right)^{\!2}.
+\]
+The true end mass fraction lies in $[s_-, s_+]$ with $s_+ \le 24/(24 + 26) = 12/25 < 1/2$, on which $H_g^2$ is continuous and nondecreasing. Putting $B := \min(H_g(s_-)^2, H_g(s_+)^2)$, $f := \lfloor K\sqrt{B}\rfloor$, and $W := 2^{36}$, any integer commitment $0 \le w \le \min(W/4, \lfloor W \rho (f/K)^2\rfloor)$ is admissible. Assigning each receiver axis $b$ the minimum $w/W$ over possible homes $\ne b$ (and $0$ if none), and letting $z \le w/W$ be the largest weight committed by home $a$ to other axes, the upward-rounded integer floor $c := \lceil K\sqrt{z/\rho}\rceil$ satisfies $c \le f$, so $c/K \le H_g(s) \le \bar{L}(s)$. Restricting end drops to keep $h \ge c/K$ ensures at every interpolated point that
+\[
+\left(\frac{\mu_i}{\mu_i + \mu_j}\right)^{\!2} h^2 \ge \rho (c/K)^2 \ge z,
+\]
+proving all receiver guarantees simultaneously.
+
+\noindent\textbf{Earlier uniform weights.}
+Earlier profiles verify a box-wide weight $w_i \le \rho(B - M_i)$ with $M_i := \max_{k \ne i} w_k$, capping each end drop downward by $D_0 \le R - \sqrt{[R^2 - P]_+}$, where $P$ is the larger of the fifth-largest weight and the adjacent interior singleton's weight (hence $P \le M_i$). Writing $H = H_g(s) \le R$, monotonicity in $H$ gives $H^2 - [H - D_0]_+^2 \le 2RD_0 - D_0^2 \le P \le M_i$, so the retained height stays at least $\sqrt{[B - M_i]_+}$, which interpolates linearly and certifies $w_i$.
+
+\subsection{Path dynamic program, partial state joins, and exact integer arithmetic}\label{subsec:dp}
+
+Fixing an axis order, interior binary directions, and exposed end labels $e_L, e_R$ from opposite end pairs $L, R$, the dynamic program tracks the prefix multiplicities, last interior type and direction, and retained start-pair data, adding each step cost and subtracting its local saving while discarding unreachable states. Grouping labels with identical vertex mass, midpoint mass, and receiving weights across all axes---taking the logical OR of shared-home flags and the maximum required end floor---can only shrink payments or restrict drops, preserving interpolation.
+
+For any nonempty subset $S \subseteq Q = L \cup R$, define the rounded span fee
+\[
+F(S) := \min_{i \in S} \left\lceil 2^{34} g \min(1/x_i, 2/x_0) \right\rceil,
+\]
+so $F(Q) \le F(S)$. Splitting the fifteen labels into seven labels, a middle singleton, and seven labels (read in reverse by prefix complementation) yields four valid upper-bounding tiers: (0)~uncharged or first paid half joins charging $F(\{e_L,e_R\})$, $F(L)$, or $F(R)$; (1)~refined half joins retaining a start label; (2)~forward continuation through label~$13$ charging $F(L)$ or $F(\{e_L\} \cup R)$; and (3)~full exact retention of both $L$ and $R$ charging $F(Q)$ (recording a maximizing witness whenever exact rows occur). Taking minima with valid upper bounds across tiers preserves soundness.
+
+\noindent\textbf{Exact integer scaling and overflow safety.}
+Masses are stored in doubled ticks ($2 \cdot \mathrm{scale}$); in versions~25--26, if all fifteen entries are even, they are halved once into working units with sum $V$, prefix mass $m'$, and step widths $d, d_L, d_R$. The baseline numerator $H = (V - m')a + m'b \ge 0$ has denominator $VK$, so a step of width $d$ contributes $\lceil (\Delta H)^2 / (2^{30} V d) \rceil$ score ticks (at scale $2^{34}$), and an integral drop $u$ with $D := (H - H_L)d_R - (H_R - H)d_L > 0$ saves
+\[
+\left\lfloor \frac{u\bigl(2D - u(d_L + d_R)\bigr)}{2^{30} V d_L d_R} \right\rfloor
+\]
+ticks, with $u$ capped by $\lfloor D/(d_L + d_R)\rfloor$, nonnegativity ($u \le H$), the paid shift, and any end floor. Upward square roots $\lceil \sqrt{N/D'}\rceil$ are computed in arbitrary-precision integer arithmetic (\texttt{boost::multiprecision::cpp\_int}) and verified directly by $D'(r-1)^2 < N \le D' r^2$ ($r = 0$ if $N = 0$). Because the largest shoulder tangent intercept is at most $999/\sqrt{1999} < 23$, rounded coefficients satisfy $a, b \le 23 K$. Even at scale $512$, $V \le 15 \cdot 12 \cdot 1024 = 184{,}320$, so $H \le 23 V K < 2^{54.1}$, and every adjacent-step sum covers at most one end pair plus one interior label ($d_L + d_R \le 3 \cdot 12 \cdot 1024 = 36{,}864 < 2^{15.2}$). Because $H_L, H_R \ge 0$, we have $D = H(d_L + d_R) - H_L d_R - H_R d_L \le H(d_L + d_R) < 2^{69.2}$, so the positive saving numerator obeys $u\bigl(2D - u(d_L + d_R)\bigr) \le D^2/(d_L + d_R) \le H^2(d_L + d_R) < 2^{123.3} < 2^{124}$, evaluated in unsigned $128$-bit arithmetic (well below both $2^{127}$ and $2^{128}$), while single-step costs stay below $529 \cdot 90 \cdot 2^{34} < 2^{50}$. Table~\ref{tab:rounding} summarizes every rounding direction and soundness guard.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.08}
+\caption{Exact integer representation, rounding direction, and soundness guard for every quantity in the affine verification kernels (versions~25--26).}
+\label{tab:rounding}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Quantity & Scale / units & Rounding & Soundness guard \\
+\midrule
+Chamber mass vertices & Half-ticks ($2\cdot\mathrm{scale}$) & Exact & Preserves $\mu_k = \mu_0/2$ cuts rationally \\
+Supporting lines $\bar{L}$, shift root $r$ & $K = 2^{32}$ ($VK$ scaled) & Upward ($\lceil\cdot\rceil$) & Dominates $H_g(s)$ everywhere \\
+Paid shift, drop $u$, saving & $K$, $VK$, $2^{34}$ & Downward ($\lfloor\cdot\rfloor$) & Only shrinks energy discounts \\
+Step energies and fees $F(S)$ & $2^{34}$ ticks & Upward ($\lceil\cdot\rceil$) & Strict $< 14 \cdot 2^{34}$ (equality rejected) \\
+Direct floor pre-bound, weight & $K = 2^{32}$, $W = 2^{36}$ & Downward ($\lfloor\cdot\rfloor$) & Monotone commitment $\le W/4$ \\
+Enforced direct home floor $c$ & $K = 2^{32}$ & Upward ($\lceil\cdot\rceil$) & $D'(c-1)^2 < N \le D'c^2$, $c \le f$ \\
+Unreachable DP / Class~B & Negative sentinel & Excluded & Never summed into valid path scores \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Lower-Owner Reduction, Span Inequalities, and Exact Volume Partition}\label{app:lower}
+
+\subsection{Complete proof of the two-exhibit reduction through ten owners}\label{subsec:lower-red}
+
+Let a clipped configuration have $m \le 10$ owners. Order all fifteen labels by nonincreasing mass $m_1 \ge \cdots \ge m_{10} \ge 2$ with $m_{11} = \cdots = m_{15} = 2$ and $a_i := 1/m_i$, so $T = 10 + \sum_{i=1}^{10} m_i$ and $2\sum_{i=1}^{15} r_i = 5 + 2\sum_{i=1}^{10} a_i$. Let $b_1 \ge \cdots \ge b_7$ be the seven per-axis maximum clipped end masses. For each $1 \le j \le 5$, either $m_{2j-1} = 2 \le b_j$, or the first $2j - 1$ labels each own a distinct signed end; since each axis has two ends, those $2j - 1$ tips occupy at least $j$ axes, forcing $b_j \ge m_{2j-1}$.
+
+\noindent\textbf{Case 1 ($b_6 \ge m_{10}$).}
+Put $(p_1, \dots, p_7) := (m_1, m_3, m_5, m_7, m_9, m_{10}, 2)$. On axis $j$, choose an end pair containing a label of mass $\ge p_j$ and a disjoint pair at the opposite end (always possible by clipping or on a collapsed axis), forming quartet $Q_j$. By Lemma~\ref{lem:radii} and $r_i \le 1/2$,
+\[
+A_j \ge p_j + 2, \qquad B_j \ge 4, \qquad L_j \le \min(1/p_j, 2a_1), \qquad \sum_{i \in Q_j} r_i \le \frac{1}{p_j} + \frac{3}{2}.
+\]
+No distinctness of the chosen heavy labels across axes is assumed. For any three axes, any axis with width $> a_8$ excludes the first eight labels from its end quartet, so any two such quartets intersect (as both have size $4$ inside the remaining seven labels). Writing $U := 2a_1$ and $H$ for any valid intersecting-pair width bound from Appendix~\ref{subsec:span}, the three widths sum to at most $\max(U + 2a_8, H + a_8, 3H/2)$ (handling $0/1$, $2$, or $3$ wide axes respectively). These are precisely the inequalities checked across the $6{,}335 + 6{,}780 = 13{,}115$ strict leaves of Exhibit~16, covering all $m < 10$ and all $m = 10$ reaching six or seven axes.
+
+\noindent\textbf{Case 2 ($b_6 < m_{10}$).}
+Then $m_{10} > 2$, so there are exactly ten owners, all restricted at the ends to the first five axes. Choosing one original tip per owner fills both signs of those five axes, while the last two axes have only nonowners at their ends. Ordering the five occupied axes by their heavier designated end mass gives primary floors $(m_1, m_3, m_5, m_7, m_9)$ and secondary floors $m_{10}$. The last two quartets, together with any $b$ occupied axes wider than $a_8$, all draw from the last seven labels and pairwise intersect; summing the $\binom{b+2}{2}$ pair bounds and dividing by $b+1$ shows that the two empty axes plus any $k$ occupied axes sum to at most $H + k \max(a_8, H/2)$. This is precisely Exhibit~17 ($480$ leaves), completing Theorem~\ref{thm:lower}.
+
+\subsection{Span inequalities and eleven- and twelve-owner bounds}\label{subsec:span}\label{subsec:eleven}
+
+Write $W_0 := \sum_{j=0}^6 L_j$ and $r_{\min} := \min_i r_i = a_1$. On any axis $j$ with end quartet $Q = \{A,B,C,D\}$ ($AB$ vs.\ $CD$), all three $2$-vs-$2$ cut splits of $Q$ have equal total width $G \ge L_j$. Weighting edges inside $Q$ by $-5$, edges between $Q$ and its complement by $+3$, and all other edges by $0$ gives crossing weights $\ge 24$ on every positive gap (and $46$ on the $2$-vs-$2$ cuts of $Q$, total width $3G$); integrating and dividing by $6$ yields
+\[
+4W_0 + 11 L_j \le 2\sum_{i=0}^{14} r_i + \sum_{i \in Q} r_i.
+\]
+For any minimum-radius label $e$, every gap separating $AB$ from $CD$ contributes to $d(e, \operatorname{box}(A,B)) + d(e, \operatorname{box}(C,D)) \le 2 r_{\min}$ by~\eqref{eq:pair-box}, so $L_j \le G \le 2 r_{\min}$, hence $G + L_j \le 4 r_{\min}$ and $\sum_{i \in Q} r_i \le W_0 + G \le W_0 - L_j + 4 r_{\min}$, giving
+\[
+3W_0 + 12 L_j \le 2\sum_{i=0}^{14} r_i + 4 r_{\min}.
+\]
+
+For two axes $a, b$ of widths $x, y$ whose end quartets share a label $p$ with partners $u, v$, reflecting so that $y_a(p) = y_b(p) = 0$ yields $x + y \le 3r_i$ for every label $i$ if $u = v$. Otherwise the intersection of the two pair boxes has total edge length $w = r_p \le 1/2$, and orthogonal projection of $m'$ smallest-radius labels to this intersection box gives pair distance lower bounds $2(x+y) - 4\max(r_i, r_j) - r_i - r_j$, while each cut separates at most $\lfloor (m')^2/4\rfloor$ pairs, yielding
+\[
+2\binom{m'}{2}(x + y) \le \left\lfloor \frac{(m')^2}{4} \right\rfloor w + \sum_{i=1}^{m'} \bigl[4(i-1) + m' - 1\bigr] a_i.
+\]
+For $m' = 6$ with $a_6 \le 1/4$, mapping fractional coordinates $s \in [0,1]$ along each positive side of length $l$ to $v_i$ with entries $\sqrt{l}(2s - 1)$ and projecting the $7 - 2 = 5$ remaining coordinates orthogonal to $n = (\sqrt{l})$ (dimension $\le 4$) forces two of the six projected vectors to have nonnegative inner product; combining with $w - 2r_i \le \langle n, v_i \rangle \le w$ gives the six-label intersecting-quartet bound
+\[
+x + y \le H := 3a_6 + a_5 - 2 a_5 a_6
+\]
+(whenever $a_6 > 1/4$, the unconditional $m'$-label bound above applies directly with $w \le 1/2$).
+For $m = 11$, four axes wider than $a_6$ (with $a_6 \le 1/4$ and $a_1 + 4a_2 \le 1$) admit either two disjoint intersecting pairs or a triangle on at most five labels (whose width sum is bounded by $1$ via Mantel's theorem or $a_1 + 4a_2$ via the coordinatewise median), giving $\max(2H, U+1)$. On the $(1,1,5)$ profile (Exhibits~23--25), restricting to the five labels of the empty and singleton quartets (when only one owner occurrence $e$ appears there) yields $W_0 - L_{\mathrm{empty}} - L_{\mathrm{sing}} \ge \max(1/2 + r_e, 2 - 5r_e)$, forcing a second owner occurrence whenever the five double widths fall below that floor. On the $(0,3,4)$ profile (Exhibits~18--22), the six tightest cells (Exhibit~22) are closed by selecting the $q$ axes that carry designations among the top $h \in \{6, 8\}$ owner ranks, partitioning the seven axes into two groups of $n \in \{q, 7 - q\}$ axes each, and pooling each group's hyperbolic-tangent energy budget at group price parameter $t \in (0, 1)$ via exact rational bisection of $\Psi(k)^{22n}\prod_{i=1}^{2n} \Psi(\max(k,b_i)) = \Psi(t)^{2n}$, where $\Psi(z) := (1+z)/(1-z)$, $b_i \in [0, t)$ are the $2n$ exterior end-fraction floors in hyperbolic-tangent coordinates, and $k = \tanh z_0$ is the common interior step parameter. For $m = 12$, letting $r := \min(r_e, r_f)$ and $s := \max(r_e, r_f)$ be the radii of the two singleton owners $e, f$, the same five-label path argument (when no additional owner occurrence appears in the two singleton quartets) gives $\max(3/2 - r - s, r + s + 3[1/2 - 2r]_+) \ge 3/4$ for the five double widths, reducing the initial $10{,}218$-region partition to the $1{,}560$-case baseline closed across $218$ verified transitions.
+
+\subsection{Exact volume partition and zero-vertex width exclusion}\label{subsec:partition}
+
+At common integer scale $S = 512$, each full-dimensional ordered box is specified by closed bands $[l_r, u_r]$ of multiplicity $k_r$ and positive integer width $w_r = u_r - l_r \ge 1$ with disjoint band interiors. The normalized volume of a piece in $R_n$ is
+\[
+\operatorname{vol} = \frac{n!}{(10 S)^n} \prod_r \frac{w_r^{k_r}}{k_r!},
+\]
+whose numerator is an exact integer on the common denominator $(10 S)^n = 5120^n$. Disjoint interiors of all credited pieces inside a target are checked without relying on any subdivision tree by recursively partitioning open rank intervals into connected components of their union and verifying pairwise separation on every component.
+
+\begin{lemma}[Exact finite boundary coverage]\label{lem:boundary}
+If every credited piece lies inside a full-dimensional closed ordered target box $B$ with integer band endpoints and positive band widths ($u_r - l_r \ge 1$), all pieces have pairwise disjoint interiors, and the sum of their exact integer volume numerators equals that of $B$, then the union of the closed pieces equals all of $B$ (including all ties and upper boundary faces).
+\end{lemma}
+
+\begin{proof}
+Assign each band $[l, u]$ the discrete bins $\{l, \dots, u - 1\}$. The exact integer volume numerator of a piece counts the strings of $n$ labeled bins whose nonincreasing rearrangement falls into the piece's bands. Disjoint interiors make these finite string sets pairwise disjoint, so equality of counts forces their union to contain every target string. For any real ordered point $x \in B$, put $b_i := \min(\lfloor x_i \rfloor, u_i - 1)$ using the upper endpoints $u_i$ of $B$. Both sequences are nonincreasing, so $(b_i)$ belongs to some credited piece, whose closed rank interval contains $[b_i, b_i + 1] \ni x_i$ for every $i$.
+\end{proof}
+
+\begin{lemma}[Exact zero-vertex width exclusion]\label{lem:zero-vertex}
+Let a box at scale $64$ have integer rank bounds $[\ell_i, u_i]$ ($i = 1, \dots, m$). After consolidation for $m \in \{13, 14\}$, all seven axes are occupied, so ordering axes by smallest designated rank bounds the $j$th smallest rank by $2j - 1$ and gives
+\[
+W_0 = \sum_{a=0}^6 L_a \le \sum_{j=1}^7 \min\!\left(\frac{128}{\ell_1}, \frac{64}{\ell_{2j-1}}\right).
+\]
+On the other hand, $W_0 \ge 1$ for $m = 13$ (the distance between the two unaltered nonowners) and $W_0 \ge \frac{1}{2} + \frac{64}{u_{14}}$ for $m = 14$ (the distance between the unaltered nonowner and the last owner). Every box where this lower bound strictly exceeds the displayed rational upper sum is empty of configurations.
+\end{lemma}
+
+Exact rational verification of Lemma~\ref{lem:zero-vertex} directly certifies all $2{,}451$ ($m = 13$, minimum gap $9/256{,}381$) and $628$ ($m = 14$, minimum gap $1/10{,}374$) historical records having zero evaluated vertices without invoking any energy estimate.
+
+\section{Referee Verification Appendix}\label{app:verify}
+
+To make independent checking transparent and fast, the computational evidence is organized into two publicly archived tiers:
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item \textbf{Tier~1 --- Portable Verification Package} ($88.7\,\mathrm{MB}$, $88{,}694{,}114$ bytes, $427$ files, accompanying this paper on Zenodo)\textbf{:}\\
+\texttt{kusner\_7d\_tier1\_public.tar.zst}, SHA-256\\
+{\scriptsize\texttt{a188b93afa5b598e300275473d8c7f75d78cb6d94bf43a49c3b65bbc4fdbae3c}}.\\
+Contains the proof documentation, all lower-owner ($m \le 11$) certificates and replay scripts, the $12$-owner $218$-transition ledger and $1{,}560$ case histories, the $13$- and $14$-owner root partitions ($173{,}014$ and $533{,}421$ leaves), all $210{,}411 + 447{,}232$ terminal numerical inputs, the independent geometry and inventory readers (\texttt{geometry/check.py}, \texttt{bind.py}, \texttt{geometry/reprice.py}, \texttt{numerical/earlier.py}), the two $1$-tick-margin $m = 14$ targets (archived as \texttt{slot11} and \texttt{slot17}) with exact full-vertex diagnostic reruns, and sanitized v20--v26 source listings ($84$ header-comment lines stripped across $52$ files, zero executable lines altered, mapped in \texttt{programs/SANITIZATION\_MAP.md}).
+\item \textbf{Tier~2 --- Separately Versioned Bulk Historical Receipts Deposit:} preserves the full historical receipt corpus across $m = 12, 13, 14$ (uncompressed $m = 14$ tree: $1{,}360{,}139$ files / $266.13\,\mathrm{GB}$, compressing to $\sim 40\text{--}45\,\mathrm{GB}$ with Zstandard) with build provenance and relative retrieval manifest.
+\end{enumerate}
+
+\noindent\textbf{Software and arithmetic stack.}
+64-bit Linux, Python~3.11+ (with assertions enabled), Zstandard (\texttt{zstd}), NumPy, \texttt{mpmath}, and \texttt{python-flint} (using conservative outward interval rounding for lower-owner replays); GCC with C++17, \texttt{-frounding-math -ffp-contract=off}, and IEEE-754 upward rounding (\texttt{FE\_UPWARD}) for the historical prefix kernels only; and a C++20 compiler with exact $128$-bit integer arithmetic and \texttt{boost::multiprecision::cpp\_int} (used for upward integer square roots) for terminal affine leaf recalculation (versions~25--26). Geometry and volume coverage checks use exact integer and rational arithmetic throughout.
+
+\smallskip
+\noindent\textbf{Independent verification commands and measured single-core timings.}
+From the root of the extracted Tier~1 package, the integrity (\texttt{SHA256SUMS}), $m \le 10$ (Exhibits~16--17), geometry ($m = 12, 13, 14$), and inventory binding checks (linking the $12$-, $13$-, and $14$-owner inventories against manifest directory \texttt{links1902}) run in roughly $2$~minutes (with $m = 11$ Exhibits~18--25 adding a few minutes; cryptographic totals appear in Table~\ref{tab:integrity}):
+{\scriptsize
+\begin{verbatim}
+sha256sum -c --quiet SHA256SUMS
+(cd lower042 && python3 -I -B replay.py 16 17 && python3 -I -B replay.py 18 19 20 22 21 23 24 25)
+mkdir -p work && for f in geometry/*.zst; do zstd -T1 -dq "$f" -o "work/$(basename "$f" .zst)"; done
+cp chain12/links.json chain12/originals.json work/
+for b in 12 13 14; do python3 geometry/check.py --test --directory work --branch "$b"; done
+python3 -B bind.py work links1902 --test
+\end{verbatim}
+}
+To compile the standalone v26 C++20 verifier and freshly recalculate both $1$-tick-margin $m = 14$ targets from their inputs---\texttt{slot11} (target~$78{,}120$, $2{,}160$ vectors; $27.5\,\mathrm{s}$ single-core, score $240{,}518{,}168{,}575$; exact full-vertex diagnostic rerun in \texttt{evidence/originals/forced.jsonl}: closest row $239{,}547{,}186{,}010$, all others $\le 240{,}517{,}886{,}441$) and \texttt{slot17} (target~$41{,}785$, $3{,}024$ anchored vertices; $5.2\,\mathrm{min}$ single-core, Class~A $240{,}517{,}325{,}150$, Class~B $240{,}518{,}168{,}575$; exact full-vertex diagnostic rerun: closest Class~B row $237{,}944{,}405{,}557$, all others $\le 240{,}518{,}149{,}346$):
+{\scriptsize
+\begin{verbatim}
+mkdir -p native && for s in evidence/inspection/v26/*.txt; do cp "$s" "native/$(basename "$s" .txt)"; done
+cp geometry/reprice.py native/ && g++ -std=c++20 -O3 -o native/affine_p2_v3_v26 native/affine_p2_v3_v26.cpp
+python3 native/reprice.py --test
+python3 native/reprice.py --input evidence/originals/slot11/input.json --vertices all
+python3 native/reprice.py --input evidence/originals/slot17/input.json --vertices anchored
+\end{verbatim}
+}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.08}
+\caption{Cryptographic integrity and exact rational totals for the $m = 13$ and $m = 14$ branches (\texttt{totals.json}).}
+\label{tab:integrity}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Quantity & $m = 13$ branch & $m = 14$ branch \\
+\midrule
+Initial partition leaves & $173{,}014$ & $533{,}421$ \\
+Historical prefix leaves (zero-vertex width exclusions) & $104{,}442$ ($2{,}451$) & $247{,}334$ ($628$) \\
+First-filter closed leaves (max ticks) & $5{,}928$ ($240{,}518{,}153{,}323$) & $48{,}423$ ($240{,}518{,}163{,}272$) \\
+Terminal targets covered / missing & $62{,}644$ / $0$ & $237{,}664$ / $0$ \\
+Terminal checker uses (distinct inputs) & $222{,}390$ ($210{,}411$) & $480{,}681$ ($447{,}232$) \\
+Largest terminal score (margin below $14 \cdot 2^{34}$) & $240{,}518{,}168{,}574$ ($2$ ticks) & $240{,}518{,}168{,}575$ ($1$ tick) \\
+Exact normalized volume sum & $1$ (remaining $0$) & $1$ (remaining $0$) \\
+Checkpoint SHA-256 & {\fontsize{6.2}{7.5}\selectfont\ttfamily 94aa090189f59d6299bb212d5cc10086} & {\fontsize{6.2}{7.5}\selectfont\ttfamily 2ef98dd8d235ac33f005d5bf73643e62} \\
+\quad (continued) & {\fontsize{6.2}{7.5}\selectfont\ttfamily 27e52d922a8bca31fe903335beeee371} & {\fontsize{6.2}{7.5}\selectfont\ttfamily fa4d1fd736011b68abb64eaf03ec3ee4} \\
+Inventory SHA-256 & {\fontsize{6.2}{7.5}\selectfont\ttfamily 6b6b5ac651a4fb9a58f1dbc76dd96874} & {\fontsize{6.2}{7.5}\selectfont\ttfamily f6a70b9138ad76c0d2d0fe9d1cb3e6b5} \\
+\quad (continued) & {\fontsize{6.2}{7.5}\selectfont\ttfamily a7de948e054aee714b3cbe1bbe1265f2} & {\fontsize{6.2}{7.5}\selectfont\ttfamily 89f62ca27249d015c8b59f642050042b} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\vspace{-0.4\baselineskip}
+\begin{thebibliography}{99}
+\raggedright
+\setlength{\itemsep}{0.5pt}
+
+\bibitem{AP03}
+N.~Alon and P.~Pudl\'ak, \emph{Equilateral sets in $\ell_p^n$}, Geom.\ Funct.\ Anal.\ \textbf{13} (2003), no.~3, 467--482.
+
+\bibitem{BCL98}
+H.-J.~Bandelt, V.~Chepoi, and M.~Laurent, \emph{Embedding into rectilinear spaces}, Discrete Comput.\ Geom.\ \textbf{19} (1998), no.~4, 595--604.
+
+\bibitem{BMP05}
+P.~Brass, W.~O.~J.~Moser, and J.~Pach, \emph{Research Problems in Discrete Geometry}, Springer, New York, 2005.
+
+\bibitem{Cha26}
+L.~R.~Chalmers, \emph{Kusner's conjecture on equilateral sets is false}, preprint, August 2026 (v3, November 2026), \mbox{\url{https://arxiv.org/abs/2608.14013}}
+
+\bibitem{CZ26a}
+L.~R.~Chalmers and A.~S.~Ziegler, \emph{Equilateral sets in $\ell_p^n$ beyond $n+1$: Linear excess and dimension cost}, preprint, October 2026, \mbox{\url{https://arxiv.org/abs/2610.13983}}
+
+\bibitem{CZ26b}
+L.~R.~Chalmers and A.~S.~Ziegler, \emph{Lean formalisation accompanying ``Kusner's conjecture is false for $p = 1$: Equilateral sets beyond every linear bound''}, Zenodo software deposit, December 2026, \mbox{\url{https://doi.org/10.5281/zenodo.25127648}}
+
+\bibitem{DG62}
+L.~Danzer and B.~Gr\"unbaum, \emph{\"Uber zwei Probleme bez\"uglich konvexer K\"orper von P.~Erd\H{o}s und von V.~L.~Klee}, Math.\ Z.\ \textbf{79} (1962), 95--99.
+
+\bibitem{DL97}
+M.~M.~Deza and M.~Laurent, \emph{Geometry of Cuts and Metrics}, Algorithms and Combinatorics, vol.~15, Springer-Verlag, Berlin, 1997.
+
+\bibitem{Gal26}
+D.~Gallinger, \emph{Kusner's conjecture in $\ell_1^5$ and $\ell_1^6$}, Zenodo preprint, September 27, 2026, \mbox{\url{https://doi.org/10.5281/zenodo.22984024}}
+
+\bibitem{GXZ26}
+H.-J.~Ge, Z.~Xu, and Y.~Zhou, \emph{Kusner's conjecture: Exact values and linear bounds}, preprint, June 2026, \mbox{\url{https://arxiv.org/abs/2606.03987}}
+
+\bibitem{Guy83}
+R.~K.~Guy, \emph{An olla-podrida of open problems, often oddly posed}, Amer.\ Math.\ Monthly \textbf{90} (1983), no.~3, 196--200.
+
+\bibitem{KLS00}
+J.~Koolen, M.~Laurent, and A.~Schrijver, \emph{Equilateral dimension of the rectilinear space}, Des.\ Codes Cryptogr.\ \textbf{21} (2000), nos.~1--3, 149--164.
+
+\bibitem{Li26}
+X.~Li, \emph{Kusner's conjecture in $\ell_1^7$}, Zenodo preprint, 2026, \mbox{\url{https://doi.org/10.5281/zenodo.25131401}}
+
+\bibitem{Pet71}
+C.~M.~Petty, \emph{Equilateral sets in Minkowski spaces}, Proc.\ Amer.\ Math.\ Soc.\ \textbf{29} (1971), no.~2, 369--374.
+
+\bibitem{Swa04a}
+K.~J.~Swanepoel, \emph{A problem of Kusner on equilateral sets}, Arch.\ Math.\ (Basel) \textbf{83} (2004), no.~2, 164--170.
+
+\bibitem{Swa04b}
+K.~J.~Swanepoel, \emph{Equilateral sets in finite-dimensional normed spaces}, in \emph{Seminar of Mathematical Analysis} (D.~Girela \'Alvarez, G.~L\'opez Acedo, and R.~Villa Caro, eds.), Secretariado de Publicaciones, Universidad de Sevilla, Seville, 2004, pp.~195--237, \mbox{\url{https://arxiv.org/abs/math/0406264}}
+
+\bibitem{Swa18}
+K.~J.~Swanepoel, \emph{Combinatorial distance geometry in normed spaces}, in \emph{New Trends in Intuitive Geometry}, Bolyai Soc.\ Math.\ Stud., vol.~27, Springer, Berlin, 2018, pp.~407--458, \mbox{\url{https://arxiv.org/abs/1702.00066}}
+
+\bibitem{Xio26}
+N.~Xiong, \emph{Kusner's conjecture is false for $p > 4$}, preprint, September 2026,\\ \mbox{\url{https://arxiv.org/abs/2609.14794}}
+
+\end{thebibliography}
+
+\end{document}
