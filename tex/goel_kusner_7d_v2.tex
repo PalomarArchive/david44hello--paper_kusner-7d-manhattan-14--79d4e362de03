@@ -31,6 +31,7 @@
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\E}{\mathbb{E}}
 \newcommand{\lones}[1]{\ell_1^{#1}}
+\newcommand{\chronitem}{\par\hangindent=1.05em\hangafter=1\noindent\makebox[1.05em][l]{\textbullet}}
 
 \title[Equilateral Sets in Seven-Dimensional Manhattan Space]{Kusner's (1983) Conjecture Holds in Seven-Dimensional Manhattan Space: Exact Maximum 14}
 \author{Dave Goel}
@@ -43,13 +44,21 @@
 
 \begin{center}
 \vspace{-1.2\baselineskip}
-\footnotesize First version: December 12, 2026. This version: December 12, 2026.
+\footnotesize $\vphantom{1}$First version: December 12, 2026.\footnotemark[1]\quad This version: December 17, 2026.
 \end{center}
 \vspace{0.5\baselineskip}
 
 \begin{abstract}
-In 1983, Robert Kusner asked whether the maximum number of pairwise equidistant points in $d$-dimensional Manhattan space $\ell_1^d$ equals $2d$, attained by the signed standard basis vectors. Exact answers were established for $d \le 4$ by 2000 and extended to $d = 5$ and $d = 6$ in 2026, while recent work has announced superlinear counterexamples in high dimensions, highlighting the question of where the exact low-dimensional threshold lies. We give a computer-assisted proof that the maximum cardinality of an equilateral set in seven-dimensional Manhattan space is $14$. Building on coordinate clipping and weighted cut energies, our analytical framework minimizes a gap-weighted finite payment sum over binary direction words to control cross-axis cancellation without a fixed point or pointwise inequalities, and certifies all fifteen-point configurations---grouped by how many points lose length under clipping ($0$ through $14$)---via exact volume partitions and strict upper bounds below $14$.
+In 1983, Robert Kusner asked whether the maximum number of pairwise equidistant points in $d$-dimensional Manhattan space $\ell_1^d$ equals $2d$, attained by the signed standard basis vectors. Exact answers were established for $d \le 4$ by 2000 and extended to $d = 5$ and $d = 6$ in 2026, while recent work has announced superlinear counterexamples in high dimensions, highlighting the question of where the exact low-dimensional threshold lies. We give a computer-assisted proof that the maximum cardinality of an equilateral set in seven-dimensional Manhattan space is $14$. Building on coordinate clipping and weighted cut energies, our analytical framework minimizes a gap-weighted finite payment sum over binary direction words to control cross-axis cancellation without a fixed point or pointwise inequalities, and certifies all fifteen-point configurations---grouped by how many points lose length under clipping ($0$ through $14$)---via exact volume partitions and strict upper bounds below $14$. The lower bound and several analytical steps of the upper-bound argument are verified in Lean.\footnotemark[2]
 \end{abstract}
+\footnotetext[1]{Public chronology (all times UTC):
+\chronitem 2026-12-13, 08:15:25 UTC --- v1 (GitHub, first public release): Full PDF and \LaTeX{} source posted publicly on GitHub (\url{https://github.com/david44hello/paper_kusner-7d-manhattan-14}).
+\chronitem 2026-12-13, 08:30:09 UTC --- v1 (Zenodo / DataCite DOI): Registered \href{https://doi.org/10.5281/zenodo.25148248}{doi:10.5281/zenodo.25148248} (latest version at \href{https://doi.org/10.5281/zenodo.25148247}{doi:10.5281/zenodo.25148247}).
+\chronitem 2026-12-13, 08:33:38 UTC --- v1 (Hexagon Math): Submitted as \href{https://hexagonmath.org/2612.01629v1}{hexagon:2612.01629v1} (published live at 09:16:39 UTC the same day).
+\chronitem 2026-12-17 --- v2 (this version; GitHub tag \texttt{v2}): Added verified Lean 4 formalization (\url{https://github.com/david44hello/paper_kusner-7d-manhattan-14/tree/v2/lean}).
+}
+\footnotetext[2]{The lower bound and several analytical steps of this paper are formalized in Lean~4 (zero custom \mbox{axioms}; checked with \texttt{lake comparator} using \texttt{nanoda 0.4.32}; Lean source: \url{https://github.com/david44hello/paper_kusner-7d-manhattan-14/tree/v2/lean}). Details: 20 statements are formalized. Nineteen are proved unconditionally: the lower bound $e(\lones{7}) \ge 14$ of Theorem~\ref{thm:main}; the clipping construction, Lemma~\ref{lem:radii} and the cut-energy identity~\eqref{eq:cut-energy}; Proposition~\ref{prop:isometry}, Theorems~\ref{thm:finite-min} and~\ref{thm:dim-free}, and Lemmas~\ref{lem:list}, \ref{lem:hybrid} and~\ref{lem:zero-vertex}; a non-emptiness check for the formal interfaces; and scoped or partial versions of the owner-profile counts of Section~\ref{subsec:profiles}, Proposition~\ref{prop:convexity}, the matching separation of Section~\ref{subsec:matching}, the two-exhibit split of Theorem~\ref{thm:lower}, Lemma~\ref{lem:boundary}, the span inequalities of Appendix~\ref{subsec:span}, and the affine, floor and integer-arithmetic bounds of Appendices~\ref{subsec:affine}--\ref{subsec:dp} (the file \texttt{lean/WHAT\_TO\_READ.md} states the exact scope of each). The upper bound of Theorem~\ref{thm:main} is formalized only as a conditional reduction from an explicitly stated hypothesis (\texttt{ExhaustiveRegimeClosure}, not a Lean axiom) recording the strict cut-energy bounds for the remaining owner counts, which the paper establishes through case-specific estimates and the computer-assisted case analysis (Appendix~\ref{app:verify}); these are not formalized.}
+\setcounter{footnote}{2}
 
 \section{Introduction}
 
@@ -64,7 +73,7 @@ The largest equilateral set in seven-dimensional Manhattan space $\ell_1^7$ has 
 $e(\ell_1^7) = 14$.
 \end{theorem}
 
-Theorem~\ref{thm:main} addresses dimension seven only; the lower bound $e(\lones{7}) \ge 14$ is immediate from $\pm e_1, \dots, \pm e_7$, so the proof consists of excluding a hypothetical fifteen-point equilateral set at pairwise $\ell_1$-distance $1$. Xiao Li's preprint~\cite{Li26} from today was discovered at posting time.\footnote{Both proofs build on Gallinger's clipping argument: Li uses a fixed point to obtain simultaneous inequalities at individual gaps, whereas our argument minimizes a finite sum weighted by the gap lengths and needs only the combined inequality.}
+Theorem~\ref{thm:main} addresses dimension seven only; the lower bound $e(\lones{7}) \ge 14$ is immediate from $\pm e_1, \dots, \pm e_7$, so the proof consists of excluding a hypothetical fifteen-point equilateral set at pairwise $\ell_1$-distance $1$. Xiao Li's preprint~\cite{Li26} from today was discovered at posting time.\footnote{Both proofs build on Gallinger's clipping argument: Li uses a fixed point to obtain simultaneous inequalities at individual gaps, whereas our argument minimizes a finite sum weighted by the gap lengths and needs only the combined inequality. Li's preprint reports that its result is formally verified in Lean. Here, the lower bound and several analytical steps are formalized in Lean~4 (footnote~2); the upper bound is formalized only as a conditional reduction, and the case-specific estimates and computer-assisted case analysis behind it are not yet formalized.}
 
 \begin{figure}[t]
 \centering
@@ -422,7 +431,7 @@ Theorem~\ref{thm:dim-free} applies in any dimension $d$, yet $e(\lones{d}) > 2d$
 Our finite certificates, integer verification kernels, and discrete-bin partitions are completely finite, while the analytical reductions use only elementary calculus and convexity. Formalizing both the analytical lemmas and an optimized checker in a proof assistant such as Lean~4 would yield a single machine-checked proof of $e(\lones{7}) = 14$.
 
 \section*{Acknowledgments}
-This work was done overwhelmingly by AI models, steered by the author in a continuous critical dialogue, variously with Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result and claim in this paper and assumes full responsibility for its correctness.
+This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini.
 
 \appendix
 
@@ -601,7 +610,7 @@ Exact rational verification of Lemma~\ref{lem:zero-vertex} directly certifies al
 
 To make independent checking transparent and fast, the computational evidence is organized into two publicly archived tiers:
 \begin{enumerate}\setlength{\itemsep}{1pt}
-\item \textbf{Tier~1 --- Portable Verification Package} ($88.7\,\mathrm{MB}$, $88{,}694{,}114$ bytes, $427$ files, accompanying this paper on Zenodo)\textbf{:}\\
+\item \textbf{Tier~1 --- Portable Verification Package} ($88.7\,\mathrm{MB}$, $88{,}694{,}114$ bytes, $428$ files including the checksum list \texttt{SHA256SUMS}, accompanying this paper on Zenodo)\textbf{:}\\
 \texttt{kusner\_7d\_tier1\_public.tar.zst}, SHA-256\\
 {\scriptsize\texttt{a188b93afa5b598e300275473d8c7f75d78cb6d94bf43a49c3b65bbc4fdbae3c}}.\\
 Contains the proof documentation, all lower-owner ($m \le 11$) certificates and replay scripts, the $12$-owner $218$-transition ledger and $1{,}560$ case histories, the $13$- and $14$-owner root partitions ($173{,}014$ and $533{,}421$ leaves), all $210{,}411 + 447{,}232$ terminal numerical inputs, the independent geometry and inventory readers (\texttt{geometry/check.py}, \texttt{bind.py}, \texttt{geometry/reprice.py}, \texttt{numerical/earlier.py}), the two $1$-tick-margin $m = 14$ targets (archived as \texttt{slot11} and \texttt{slot17}) with exact full-vertex diagnostic reruns, and sanitized v20--v26 source listings ($84$ header-comment lines stripped across $52$ files, zero executable lines altered, mapped in \texttt{programs/SANITIZATION\_MAP.md}).
