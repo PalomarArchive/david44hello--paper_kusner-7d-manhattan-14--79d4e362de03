@@ -1,0 +1,283 @@
+version: v0.4
+project:
+  name: Dimension-free payment inequality and sharp nested-rounding polytope
+  description: >-
+    The sole compared statement,
+    DimensionFreePayment.dimension_free_path_payment, imports only
+    Mathlib.Analysis.InnerProductSpace.Basic with zero top-level custom
+    definitions (six outer helper definitions with nested local bindings), zero
+    custom interface structures, and zero custom axioms, and its proof in
+    RegistrySolution uses zero open proofs and only Lean's three standard
+    axioms (propext, Classical.choice, Quot.sound) by privately importing
+    Kusner7D.Paper.Statements. Formalizing all three parts of Theorem 3.3 of
+    the cited public v2 preprint (public v2 TeX lines 220-224 and 282-300;
+    lines 226-247 context only), Lean proves: (a) on any finite family of
+    vertex-disjoint paths in a real inner product space H (allowing empty and
+    zero-edge paths) with nonnegative vertex weights, nonnegative edge
+    commitments, self-adjoint idempotent projections, and mutually orthogonal
+    ranges whenever an interior vertex is flagged separate, any direction word
+    w_0 minimizing totalPayment satisfies totalPayment w_0 <= sum_r sum_v
+    delta r v * ||Z r v||^2 simultaneously for every admissible vertex field Z
+    chosen after w_0; (b) for possibly shared commitments a >= b > 0 and
+    nonnegative table entries A, B, C >= 0, the nested expected-payment bound
+    nestedExpPayment A B C u v <= (1/2) * max(a*u, b*v) holds for all
+    u, v in [0, 1] iff A <= a/2, B <= b/2, C <= a/2, and
+    (a - b)*B + b*C <= a*b/2, and for a > b > 0 the table
+    (a/2, b/4, (a + b)/4) saturates the first and fourth constraints and admits
+    no strict single-entry increase preserving the nested comparison; and (c)
+    on a single unit-commitment edge in R with unit weights, identity
+    projection, and values -1/2 and 1/2, projection and admissibility hold
+    while every orientation charges 1/2 > 1/4 = ||Z||^2 at an endpoint yet
+    attains exact equality in the weighted sum. Theorem 3.2 is context only;
+    the seven-dimensional lower bound, the conditional upper-bound reduction
+    (Theorem 1.1 and ExhaustiveRegimeClosure), chamber and discrete-bin lemmas,
+    and all other paper results remain outside this comparison, and no claim of
+    the exact seven-dimensional maximum e(l_1^7) = 14 is made here.
+  authors: [Dave Goel]
+  license: Apache-2.0
+  responsible_maintainers: [Dave Goel]
+classification:
+  arxiv: [math.MG, math.FA, math.CO]
+  msc2020: [52C10, 46B20, 52A21, 68V05]
+sources:
+- title: "Kusner's (1983) Conjecture Holds in Seven-Dimensional Manhattan Space: Exact Maximum 14"
+  authors: [Dave Goel]
+  id: 10.5281/zenodo.25148247
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25148247
+  relationship: formalizes
+  note: >-
+    Zenodo concept DOI resolving to the latest version (public v1 Zenodo record
+    10.5281/zenodo.25148248; Hexagon 2612.01629; public v2 commit
+    b92f7759269f5de118e5299e0b891b743efa4f95), public v2 TeX lines 220-224
+    (two-donor payment rule) and lines 282-300 (Theorem 3.3(a)-(c):
+    dimension-free scope, sharp payment polytope, saturation, and single-edge
+    counterexample), with lines 226-247 (Theorem 3.2) serving as context only.
+    Formalizes Theorem 3.3(a)-(c) alone; Theorem 3.2, the seven-dimensional
+    lower bound, the conditional upper-bound reduction (Theorem 1.1 and
+    ExhaustiveRegimeClosure), chamber and discrete-bin lemmas, and all other
+    sections remain outside this comparison, with no claim of e(l_1^7) = 14.
+- title: "An Olla-Podrida of Open Problems, Often Oddly Posed"
+  authors: [R. K. Guy]
+  contributors:
+  - name: R. K. Guy
+    role: editor
+  - name: R. Kusner
+    role: problem-proposer
+  id: 10.1080/00029890.1983.11971188
+  type: paper
+  location: https://doi.org/10.1080/00029890.1983.11971188
+  relationship: background
+  note: >-
+    Open-problem collection (Amer. Math. Monthly 90(3), 1983, pp. 196-200)
+    recording Robert Kusner's 1983 conjecture on equilateral sets in l_1^d,
+    which motivates the broader paper; Theorem 3.3 formalized here is a
+    dimension-free payment inequality and makes no claim of the
+    seven-dimensional maximum.
+- title: Equilateral dimension of the rectilinear space
+  authors: [J. Koolen, M. Laurent, A. Schrijver]
+  id: 10.1023/A:1008391712305
+  type: paper
+  location: https://doi.org/10.1023/A:1008391712305
+  relationship: background
+  note: >-
+    Establishes Kusner's conjecture in l_1^d for d <= 4 (Des. Codes Cryptogr.
+    21, 2000, pp. 149-164); background context for the broader paper.
+- title: "Equilateral sets in l_p^n"
+  authors: [N. Alon, P. Pudlak]
+  id: 10.1007/s00039-003-0418-7
+  type: paper
+  location: https://doi.org/10.1007/s00039-003-0418-7
+  relationship: background
+  note: >-
+    Classical bounds on equilateral sets in l_p^n (Geom. Funct. Anal. 13(3),
+    2003, pp. 467-482); background context for the broader paper.
+- title: A problem of Kusner on equilateral sets
+  authors: [K. J. Swanepoel]
+  id: 10.1007/s00013-003-4840-8
+  type: paper
+  location: https://doi.org/10.1007/s00013-003-4840-8
+  relationship: background
+  note: >-
+    Analyzes Kusner's problem on equilateral sets (Arch. Math. 83(2), 2004,
+    pp. 164-170; also arXiv:math/0309317); background context for the broader
+    paper.
+- title: Equilateral sets in Minkowski spaces
+  authors: [C. M. Petty]
+  id: 10.1090/S0002-9939-1971-0275294-8
+  type: paper
+  location: https://doi.org/10.1090/S0002-9939-1971-0275294-8
+  relationship: background
+  note: >-
+    Classical 2^d upper bound on equilateral sets in d-dimensional normed
+    spaces (Proc. Amer. Math. Soc. 29(2), 1971, pp. 369-374); background
+    context for the broader paper.
+prover:
+  name: Lean
+  version: v4.35.0
+dependencies:
+- name: mathlib
+  version: v4.35.0
+artifacts:
+  lean_root: .
+  lean_toolchain: lean-toolchain
+  lakefile: lakefile.toml
+  lake_manifest: lake-manifest.json
+  challenge_module: RegistryChallenge
+  solution_module: RegistrySolution
+  comparator_config: comparator.json
+  verification_script: scripts/check.sh
+  readme: README.md
+  reading_guide: WHAT_TO_READ.md
+  claim_map: CLAIM_MAP.tsv
+  axiom_probe: PrintAxioms.lean
+  frozen_manifest: FROZEN_STATEMENTS_SHA256SUMS
+summary:
+  title: Dimension-free payment inequality and sharp nested-rounding polytope
+  abstract: >-
+    Lean proves all three parts of Theorem 3.3 as one standalone result using
+    only Mathlib inner-product space primitives and Lean's three standard
+    axioms. On any finite collection of vertex-disjoint paths in a real inner
+    product space with nonnegative vertex weights, nonnegative edge
+    commitments, self-adjoint idempotent edge projections, and orthogonal
+    ranges wherever adjacent interior edges are flagged separate, any direction
+    word minimizing the weighted two-donor payment sum bounds total payment by
+    the weighted sum of squared vertex norms simultaneously for every
+    admissible vertex field chosen afterward. Under nested rounding for two
+    possibly shared commitments a >= b > 0, the expected-payment bound
+    (1/2) * max(a*u, b*v) on [0, 1]^2 holds iff four explicit linear
+    inequalities hold, and for a > b > 0 the table (a/2, b/4, (a + b)/4)
+    saturates the first and fourth constraints with no strict single-entry
+    increase possible. A concrete single unit-edge system in R with endpoint
+    values -1/2 and 1/2 proves pointwise dominance fails for every orientation
+    while the summed inequality holds with equality. No claim of the
+    seven-dimensional maximum e(l_1^7) = 14 is made.
+status:
+  completeness: partial
+  scope: >-
+    DimensionFreePayment.dimension_free_path_payment alone is compared.
+    RegistryChallenge imports only Mathlib.Analysis.InnerProductSpace.Basic,
+    introduces zero top-level custom definitions (six outer helper definitions
+    with nested local bindings) and zero custom interface structures, and
+    contains one intentional comparison placeholder. RegistrySolution uses the
+    same single public Mathlib import and privately imports
+    Kusner7D.Paper.Statements, with zero open proofs, zero warnings, and zero
+    custom axioms. Theorem 3.2 (Kusner7D.thm_finite_min) is context only, and
+    all other declarations retained unchanged in Kusner7D/ (including
+    Kusner7D.thm_lower_bound_14, clipping and cut-energy identities, chamber
+    and discrete-bin lemmas, Appendix A-B bounds, and the conditional
+    Theorem 1.1 reduction Kusner7D.thm_main_kusner_7d depending on
+    ExhaustiveRegimeClosure) remain outside this single comparison. No claim
+    of e(l_1^7) = 14 is made.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+  - method: agent
+    tool_setup: >-
+      Under the author's direction, Google Gemini authored the underlying
+      Kusner7D formalization, a separate OpenAI Codex session performed
+      independent cold verification, and separate Google Gemini sessions
+      performed independent read-only final reading and the unchanged public v2
+      check. A separate Google Gemini session with zero prior involvement in
+      Kusner7D authored the standalone Mathlib-only RegistryChallenge
+      statement, RegistrySolution bridge, and private packaging. Separate
+      OpenAI Codex sessions with zero prior involvement in Kusner7D handle
+      packaging operations and independent statement audit and cold
+      verification; the Google Gemini session that checked the unchanged
+      public v2 library serves solely in an independent read-only reader role,
+      with no proof-authoring or verifier role in either stage. No human
+      verification of the Lean proof is claimed.
+fidelity:
+  divergences: >-
+    Formalizes all three parts of Theorem 3.3 of public v2 (public v2 TeX lines
+    220-224 and 282-300; lines 226-247 context only) with three documented
+    scope and encoding details: (1) this comparison covers Theorem 3.3(a)-(c)
+    alone, keeping Theorem 3.2 as context only and excluding the
+    seven-dimensional lower bound, the conditional upper-bound reduction
+    (Theorem 1.1 and ExhaustiveRegimeClosure), chamber and discrete-bin lemmas,
+    and all other paper sections, with zero claim of e(l_1^7) = 14; (2) Part
+    (a) states the result over any real inner product space H : Type (not
+    requiring completeness, since only finite orthogonal projections and inner
+    products enter the proof) and unbundles Kusner7D.PathSystem into explicit
+    universal quantifiers and six outer helper definitions with nested local
+    bindings, preserving empty/zero-edge paths, equal and zero commitments,
+    both incident directions, and exact quantifier order (every minimizing word
+    w_0 before every admissible field Z); (3) Part (b) states strict individual
+    non-improvability for a > b > 0 directly as violation of the nested
+    expected-payment comparison, and Part (c) instantiates the concrete
+    one-edge unit-weight witness directly in terms of IsOrthogonalProj,
+    vertexPayment, and totalPayment on H = R for every separation flag and
+    orientation.
+review:
+  status: agent-reviewed
+  reviewers:
+  - OpenAI Codex
+  - Google Gemini
+  notes: >-
+    Separate independent OpenAI Codex sessions audited statement fidelity
+    against public v2 Theorem 3.3(a)-(c) (public v2 TeX lines 220-224 and
+    282-300; lines 226-247 context only) and passed independent cold
+    scripts/check.sh from empty (66.11 s, 2,604 jobs, 15/15 frozen hashes,
+    source scan, full build with zero warnings in RegistrySolution and one
+    intentional placeholder warning in RegistryChallenge, and axiom reports for
+    both mapped declarations strictly within [propext, Classical.choice,
+    Quot.sound]), a separate independent #print axioms probe covering
+    DimensionFreePayment.dimension_free_path_payment and all 20 underlying
+    Kusner7D declarations (all strictly within [propext, Classical.choice,
+    Quot.sound]), native leanchecker and leanchecker-paranoid replay of all 10
+    proof modules including RegistrySolution (with two private unsafe/partial
+    compiler helpers, segSum._unsafe_rec and NoStraddle._unsafe_rec, excluded
+    by both native replay and export, and zero safe proofs skipped), all seven
+    full-export checker runs across 36,041 declaration records (1,015 safe
+    entries / 1,000 distinct names, 0 missing; 259,270,405 bytes, SHA-256
+    dff10d5172664bfce99b624607d9b354765a5afcf8b6549e5d18fefb9b46e723:
+    leanchecker --from-export, leanchecker-paranoid --from-export, lean4lean
+    36,038, con-leche and con-ron each 36,041 verified, and bundled NanoDa and
+    standalone NanoDa 0.4.32 each 37,750 across 812 inductive blocks / 2,521
+    members with zero type-checker errors and one display-only axiom
+    diagnostic), sandboxed standard, paranoid (lean4lean 14,442; con-leche and
+    con-ron each 14,445 verified), and standalone NanoDa 0.4.32 lake comparator
+    runs, and a changed-definition negative control (adding 1 to the v > u
+    branch of nestedExpPayment in RegistryChallenge, compiled and rejected for
+    theorem statement mismatch). A separate Google Gemini independent read-only
+    reader audited the standalone statement and scope against public v2. The
+    retained byte-for-byte Kusner7D/ library from public v2 (commit
+    b92f7759269f5de118e5299e0b891b743efa4f95, Kusner7D/ tree
+    a97f95d0e462cefcc0a118d9685f76066bde2257) also passed independent cold
+    verification on OpenAI Codex and independent read-only final audit on
+    Google Gemini at the original release.
+alignment:
+  namespace: DimensionFreePayment
+  statements:
+  - source: >-
+      Theorem 3.3(a)-(c) (public v2 TeX lines 220-224 and 282-300; lines
+      226-247 context only): (a) dimension-free payment inequality on any
+      finite family of vertex-disjoint paths in a real inner product space
+      (allowing empty and zero-edge paths, nonnegative vertex weights and edge
+      commitments, self-adjoint idempotent projections, orthogonal ranges where
+      flagged separate at interior vertices, and every minimizing direction
+      word w_0 chosen before every admissible field Z); (b) four-inequality
+      polytope equivalence for nested rounding with a >= b > 0 and A, B, C >= 0
+      plus saturation of the first and fourth constraints and strict individual
+      non-improvability for a > b > 0 at (a/2, b/4, (a + b)/4); (c) single
+      unit-commitment edge witness in R with unit weights, identity projection,
+      and endpoint values -1/2 and 1/2 where every orientation charges
+      1/2 > 1/4 = ||Z||^2 at an endpoint while achieving exact equality in the
+      weighted sum.
+    lean: DimensionFreePayment.dimension_free_path_payment
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Standalone Mathlib-only statement (zero top-level custom definitions, six
+      outer helper definitions with nested local bindings) proved in
+      RegistrySolution with zero open proofs and only [propext,
+      Classical.choice, Quot.sound], using Kusner7D.thm_dim_free for Parts (a)
+      and (b) and evaluating both orientations directly on the concrete
+      one-edge system for Part (c). Theorem 3.2 is context only; Theorem 1.1 /
+      ExhaustiveRegimeClosure and all other paper results remain outside this
+      comparison, with no claim of e(l_1^7) = 14.
+acknowledgements: >-
+  Uses Mathlib v4.35.0; builds directly on the verified Kusner7D library from
+  public v2 (commit b92f7759269f5de118e5299e0b891b743efa4f95).

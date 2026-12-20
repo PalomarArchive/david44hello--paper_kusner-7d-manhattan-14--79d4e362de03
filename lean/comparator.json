@@ -1,32 +1,14 @@
 {
-  "challenge_module": "Challenge",
-  "solution_module": "Solution",
+  "challenge_module": "RegistryChallenge",
+  "solution_module": "RegistrySolution",
   "theorem_names": [
-    "Kusner7D.thm_lower_bound_14",
-    "Kusner7D.clipping_construction",
-    "Kusner7D.lem_radii",
-    "Kusner7D.cut_energy_identity",
-    "Kusner7D.owner_profiles_and_m12_transfer",
-    "Kusner7D.prop_isometry",
-    "Kusner7D.thm_finite_min",
-    "Kusner7D.thm_dim_free",
-    "Kusner7D.lem_list_vertex_characterization",
-    "Kusner7D.prop_normalized_convexity",
-    "Kusner7D.block_split_matching_separation",
-    "Kusner7D.lem_boundary_coverage",
-    "Kusner7D.lem_zero_vertex_width_exclusion",
-    "Kusner7D.thm_lower_two_exhibit_reduction",
-    "Kusner7D.app_b2_span_inequalities",
-    "Kusner7D.lem_hybrid_envelope",
-    "Kusner7D.app_a2_a3_affine_and_floors",
-    "Kusner7D.app_a4_integer_arithmetic_soundness",
-    "Kusner7D.thm_main_kusner_7d",
-    "Kusner7D.interfaces_nonvacuous"
+    "DimensionFreePayment.dimension_free_path_payment"
   ],
   "definition_names": [],
   "permitted_axioms": [
     "propext",
     "Classical.choice",
     "Quot.sound"
-  ]
+  ],
+  "enable_nanoda": true
 }

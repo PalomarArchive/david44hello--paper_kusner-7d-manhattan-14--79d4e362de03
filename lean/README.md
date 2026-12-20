@@ -1,51 +1,24 @@
 <!-- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE. -->
-# Kusner7D — Lean 4 Formalization
+# Dimension-free payment inequality and sharp nested-rounding polytope
 
-Lean 4 (`v4.35.0`, Mathlib `56a005855e`) formalization of the analytical framework, discrete-geometry reductions, and exact integer-arithmetic soundness underlying *Kusner's (1983) Conjecture Holds in Seven-Dimensional Manhattan Space: Exact Maximum 14*.
+The [single compared theorem](RegistryChallenge.lean) formalizes all three parts of [Theorem 3.3](https://doi.org/10.5281/zenodo.25148247) of *Kusner's (1983) Conjecture Holds in Seven-Dimensional Manhattan Space: Exact Maximum 14* (public `v2` TeX lines 220–224 and 282–300; lines 226–247 context only) in Lean `v4.35.0` (Mathlib `56a005855e`). On any finite family of vertex-disjoint paths in a real inner product space `H` with nonnegative vertex weights, nonnegative edge commitments, self-adjoint idempotent projections, and orthogonal ranges where adjacent interior edges are flagged separate, Lean proves that (a) any minimizing direction word `w₀` works simultaneously for every admissible vertex field `Z`, yielding `totalPayment w₀ ≤ ∑_r ∑_v δ r v * ‖Z r v‖ ^ 2`; (b) for `a ≥ b > 0` and nonnegative `(A, B, C)`, the nested expected-payment inequality holds for all `u, v ∈ [0, 1]` iff the four polytope inequalities hold, with `(a / 2, b / 4, (a + b) / 4)` saturating the first and fourth constraints and admitting no strict single-entry increase when `a > b > 0`; and (c) on a single unit edge in `ℝ` with unit weights, identity projection, and values `-1 / 2` and `1 / 2`, pointwise dominance fails for every orientation while the summed bound holds with exact equality.
 
-See `WHAT_TO_READ.md` for a guided tour and exact scope notes.
+The [statement](RegistryChallenge.lean) imports only `Mathlib.Analysis.InnerProductSpace.Basic`, introduces zero top-level custom definitions (six outer helper definitions with nested local bindings) and zero custom interface structures, and contains one intentional comparison placeholder. The [proof](RegistrySolution.lean) imports the same single Mathlib module publicly and privately imports `Kusner7D.Paper.Statements`, with zero open proofs, zero warnings, and only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`). The [guide](WHAT_TO_READ.md) explains the payment rule, nested-rounding proof structure, scope boundary, and verification status, and links the [2 mapped declarations](CLAIM_MAP.tsv). Theorem 3.2 is context only; the seven-dimensional lower bound, the conditional upper-bound reduction (Theorem 1.1 and `ExhaustiveRegimeClosure`), the chamber and discrete-bin lemmas, and all other results of the paper remain outside this comparison, and no claim of the exact seven-dimensional maximum `e(ℓ₁⁷) = 14` is made here.
 
-## Declaration Summary (20 Declarations, Zero Custom Axioms)
+## How to verify
 
-| ID | Declaration | Paper Reference | Status |
-|---|---|---|---|
-| `C01` | `Kusner7D.thm_lower_bound_14` | Theorem 1.1 (lower bound `e(ℓ₁⁷) ≥ 14`) | Proved (unconditional) |
-| `C02` | `Kusner7D.clipping_construction` | Section 2.1, eq. (1) | Proved (unconditional) |
-| `C03` | `Kusner7D.lem_radii` | Lemma 2.1, eq. (2) | Proved (unconditional) |
-| `C04` | `Kusner7D.cut_energy_identity` | Section 2.2, eq. (3) | Proved (unconditional) |
-| `C05` | `Kusner7D.owner_profiles_and_m12_transfer` | Section 2.3 (combinatorial core) | Proved (unconditional) |
-| `C06` | `Kusner7D.prop_isometry` | Proposition 3.1, eqs. (4)–(5) & jump | Proved (unconditional) |
-| `C07` | `Kusner7D.thm_finite_min` | Theorem 3.2, eqs. (6)–(8) | Proved (unconditional) |
-| `C08` | `Kusner7D.thm_dim_free` | Theorem 3.3(a)–(c), eq. (9) | Proved (unconditional) |
-| `C09` | `Kusner7D.lem_list_vertex_characterization` | Lemma 4.1 (both directions) | Proved (unconditional) |
-| `C10` | `Kusner7D.prop_normalized_convexity` | Proposition 4.2 (interpolation core) | Proved (unconditional) |
-| `C11` | `Kusner7D.block_split_matching_separation` | Section 4.3 (Class A/B core) | Proved (unconditional) |
-| `C12` | `Kusner7D.lem_boundary_coverage` | Lemma B.1 (sorted-bin coverage) | Proved (unconditional) |
-| `C13` | `Kusner7D.lem_zero_vertex_width_exclusion` | Lemma B.2 (scale-64 exclusion) | Proved (unconditional) |
-| `C14` | `Kusner7D.thm_lower_two_exhibit_reduction` | Theorem 5.1 & Appendix B.1 (reduction) | Proved (unconditional) |
-| `C15` | `Kusner7D.app_b2_span_inequalities` | Appendix B.2 (global & same-partner) | Proved (unconditional) |
-| `C16` | `Kusner7D.lem_hybrid_envelope` | Lemma A.1 (envelope, span, endpoint, monotonicity) | Proved (unconditional) |
-| `C17` | `Kusner7D.app_a2_a3_affine_and_floors` | Appendices A.2 & A.3, eq. (10) | Proved (unconditional) |
-| `C18` | `Kusner7D.app_a4_integer_arithmetic_soundness` | Appendix A.4 & Table 3 | Proved (unconditional) |
-| `C19` | `Kusner7D.thm_main_kusner_7d` | Theorem 1.1 (`e(ℓ₁⁷) = 14`) | Lower bound proved; upper bound conditional reduction on `ExhaustiveRegimeClosure` (open in Lean) |
-| `C20` | `Kusner7D.interfaces_nonvacuous` | Positive interface non-vacuity witnesses | Proved (unconditional) |
-
-## How to Verify
-
-Run from the `lean/` directory:
+Install Lean through elan, Git, Bash, Python 3, ripgrep, and GNU coreutils. From this directory run
 
 ```bash
 bash scripts/check.sh
 ```
 
-Expected last line:
+The first run downloads pinned Mathlib artifacts if not already cached. The independent statement module (`RegistryChallenge.lean`) has one intentional comparison placeholder warning; `RegistrySolution` compiles with zero warnings and zero open proofs. The command checks frozen hashes, scans all Lean files, builds `Kusner7D`, `RegistrySolution`, and `RegistryChallenge`, and verifies axiom dependencies for both mapped declarations, ending with
 
 ```text
-Verified 20 named axiom reports, including all 20 compared declarations.
+Verified 2 named axiom reports, including all 1 compared declaration(s).
 ```
 
-What the verification scripts check:
+Use `lake comparator` (and `lake comparator --paranoid`) in this directory to compare `RegistrySolution` against `RegistryChallenge`.
 
-- `scripts/check.sh`: verifies `FROZEN_STATEMENTS_SHA256SUMS`, scans `Kusner7D.lean`, `Kusner7D/`, and `Solution.lean` for banned tokens, verifies the 20 deliberate challenge placeholders in `Challenge.lean`, builds `Kusner7D`, `Challenge`, and `Solution`, and checks `#print axioms` on all 20 declarations against `{propext, Classical.choice, Quot.sound}`.
-- `scripts/kernel_replay.sh`: native `leanchecker` replay on all declaration-bearing modules plus single-export checking across six export checker runs (`leanchecker`, `leanchecker-paranoid`, `lean4lean`, bundled `nanoda`, `con-leche`, and `con-ron`).
-- `lake comparator` / `lake comparator --paranoid`: confirms every declaration in `Solution` matches `Challenge` with only permitted standard axioms.
+Copyright (C) Dave Goel 2026–now. Licensed under the Apache License 2.0; see [LICENSE](../LICENSE).
